@@ -346,6 +346,16 @@ assertDeepEqual(fixtureNames, [
   "settings-heavy.plotmap.json"
 ], "Clean fixture set changed unexpectedly.");
 
+for (const dataUrl of ["https://example.invalid/map.png", "//example.invalid/map.png", "file:///map.png", "data:text/plain;base64,SGk=", 123, "data:image/png;base64,"]) {
+  let rejected = false;
+  try {
+    PM.Serialization.parseProjectJson(JSON.stringify({ schemaVersion: 1, map: { dataUrl }, points: [] }));
+  } catch (error) {
+    rejected = /must embed/.test(error.message);
+  }
+  assert(rejected, "Project import should reject a non-embedded map image.");
+}
+
 const fixtures = new Map();
 for (const name of fixtureNames) {
   const text = await readFile(join(fixturesDir, name), "utf8");
