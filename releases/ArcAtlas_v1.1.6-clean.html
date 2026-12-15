@@ -1,0 +1,3276 @@
+<!doctype html>
+<html lang="en" data-version="1.1.6-clean" data-theme="deep">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArcAtlas - Story Path Mapping Tool</title>
+  <meta name="description" content="ArcAtlas is a lightweight browser tool to visually plan routes, characters, events, and notes on a map.">
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #101112;
+  --panel: rgba(10, 27, 46, 0.86);
+  --panel-strong: #0d2033;
+  --surface: #173150;
+  --surface-2: #1f3c60;
+  --text: #e8f1ff;
+  --muted: #94b1d1;
+  --border: #1c3b5a;
+  --accent: #5cc2ff;
+  --accent-2: #1a6ddc;
+  --warn: #d87b32;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.34);
+  --point-size: 32px;
+  --font-scale: 1;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-theme="bright"] {
+  color-scheme: light;
+  --bg: #eef0ec;
+  --panel: rgba(255, 255, 255, 0.94);
+  --panel-strong: #ffffff;
+  --surface: #f0f3f5;
+  --surface-2: #e3e8ea;
+  --text: #16201e;
+  --muted: #5f6964;
+  --border: #b8c4bf;
+  --accent: #ba3b32;
+  --accent-2: #2f8a61;
+  --warn: #a35c20;
+  --shadow: 0 18px 44px rgba(49, 58, 54, 0.18);
+}
+
+:root[data-theme="contrast"] {
+  --bg: #050505;
+  --panel: rgba(0, 0, 0, 0.94);
+  --panel-strong: #0b0b0b;
+  --surface: #171717;
+  --surface-2: #242424;
+  --text: #ffffff;
+  --muted: #d0d0d0;
+  --border: #797979;
+  --accent: #ff5b4d;
+  --accent-2: #70e2a0;
+}
+
+:root[data-theme="burgund"] {
+  --bg: #21141a;
+  --panel: rgba(45, 23, 32, 0.94);
+  --panel-strong: #381d29;
+  --surface: #4a2736;
+  --surface-2: #5b3243;
+  --text: #fff4f8;
+  --muted: #dfbdc9;
+  --border: #805069;
+  --accent: #e05a62;
+  --accent-2: #d7a35b;
+}
+
+:root[data-theme="autumn"] {
+  --bg: #181715;
+  --panel: rgba(38, 36, 31, 0.94);
+  --panel-strong: #312d27;
+  --surface: #403a31;
+  --surface-2: #51483b;
+  --text: #f6f0e6;
+  --muted: #c8bcaa;
+  --border: #746757;
+  --accent: #c84d37;
+  --accent-2: #7fb069;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+#mapCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #0f1011;
+  cursor: grab;
+  touch-action: none;
+}
+
+#mapCanvas.dragging {
+  cursor: grabbing;
+}
+
+.point-layer,
+.route-layer,
+.mid-layer,
+.menu-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.point-layer {
+  z-index: 20;
+}
+
+.route-layer {
+  z-index: 8;
+  width: 100vw;
+  height: 100vh;
+  overflow: visible;
+}
+
+.route-layer polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mid-layer {
+  z-index: 14;
+}
+
+.menu-layer {
+  z-index: 70;
+}
+
+.point {
+  position: absolute;
+  width: var(--point-size);
+  height: var(--point-size);
+  transform: translate(-50%, -50%);
+  --stack-gap: 3px;
+  --lbl-h: 0px;
+  --loc-h: 0px;
+  --note-h: 0px;
+  border: 2px solid rgba(0, 0, 0, 0.95);
+  border-radius: 50%;
+  background: #fbfaf5;
+  color: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  z-index: 20;
+  user-select: none;
+  pointer-events: auto;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.36), 0 6px 14px rgba(0, 0, 0, 0.36);
+}
+
+.point-editor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.point-editor {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 93;
+  width: min(420px, calc(100vw - 28px));
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-strong);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+}
+
+.point-editor h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.point-editor label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.point-editor input,
+.point-editor textarea {
+  width: 100%;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 7px 8px;
+}
+
+.point-editor textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.point-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.point.helper {
+  background: #d7d2c7;
+  border-style: dashed;
+}
+
+.point.hidden {
+  display: none;
+}
+
+.point-icon {
+  font-size: calc(18px * var(--font-scale));
+  line-height: 1;
+}
+
+.point-number {
+  font-size: calc(15px * var(--font-scale));
+  line-height: 1;
+}
+
+.point-menu-button {
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  width: 17px;
+  height: 17px;
+  border: 0;
+  border-radius: 50%;
+  background: #676d72;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  font-size: 11px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.point-menu-button[hidden] {
+  display: none;
+}
+
+.point-label,
+.point-location,
+.point-note,
+.point-duration {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 320px;
+  min-width: max-content;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-weight: 650;
+  font-size: calc(11px * var(--font-scale));
+  line-height: 1.25;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.point-label { top: calc(100% + var(--stack-gap)); }
+.point-location {
+  top: calc(100% + var(--stack-gap) + var(--lbl-h) + var(--stack-gap));
+}
+.point-note {
+  top: calc(100% + var(--stack-gap) + var(--lbl-h) + var(--stack-gap) + var(--loc-h) + var(--stack-gap));
+  font-weight: 500;
+  max-width: 360px;
+}
+.point-duration {
+  top: calc(100% + var(--stack-gap) + var(--lbl-h) + var(--stack-gap) + var(--loc-h) + var(--stack-gap) + var(--note-h) + var(--stack-gap));
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.point-label:empty,
+.point-location:empty,
+.point-note:empty,
+.point-duration:empty,
+.point-label[hidden],
+.point-location[hidden],
+.point-note[hidden],
+.point-duration[hidden] {
+  display: none;
+}
+
+.midpoint {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(0, 0, 0, 0.54);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.76);
+  pointer-events: auto;
+  cursor: copy;
+  z-index: 12;
+}
+
+.toolbar {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 50;
+  width: min(730px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
+}
+
+.toolbar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.head-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.file-name {
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.head-actions,
+.reader-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.head-actions {
+  flex: 0 0 auto;
+}
+
+.toolbar-grid {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.toolbar-grid.commands {
+  margin-top: 9px;
+  gap: 7px;
+}
+
+#imageInput,
+#projectInput {
+  display: none;
+}
+
+.btn,
+.file-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.toolbar-head .file-button {
+  min-width: 70px;
+  min-height: 40px;
+  border-radius: 12px;
+}
+
+.head-actions .btn {
+  min-width: 60px;
+}
+
+.head-actions #readerButton,
+.head-actions .toggle-button,
+.head-actions #helpButton {
+  min-width: 100px;
+}
+
+.toggle-button {
+  position: relative;
+}
+
+.toggle-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toggle-button:has(input:checked) {
+  background: var(--surface-2);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+}
+
+.commands #undoButton,
+.commands #redoButton {
+  min-width: 118px;
+}
+
+.commands #saveProject,
+.commands #loadProject {
+  min-width: 96px;
+}
+
+.commands #exportPng {
+  min-width: 62px;
+}
+
+.commands #clearAll {
+  min-width: 104px;
+}
+
+.btn:hover,
+.file-button:hover {
+  background: var(--surface-2);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn.small {
+  min-height: 28px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.btn.icon {
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+}
+
+.btn.danger {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 10px;
+  margin-top: 7px;
+  font-size: 13px;
+}
+
+.control-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+}
+
+.control-row input[type="checkbox"] {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.inline-caption {
+  color: var(--text);
+  font-weight: 650;
+  margin-right: -2px;
+}
+
+.row-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  opacity: 0.9;
+}
+
+.slider-row {
+  gap: 14px 26px;
+}
+
+.line-row {
+  gap: 14px 18px;
+}
+
+.control-field {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-field.compact {
+  min-width: 80px;
+}
+
+.control-field input[type="range"] {
+  width: 148px;
+}
+
+.control-field input[type="color"] {
+  width: 52px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: transparent;
+}
+
+#chapterStart {
+  width: 76px;
+  min-height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 4px 7px;
+}
+
+:root.focus-mode .types label:not(:first-of-type),
+:root.focus-mode .toggles label:nth-child(3),
+:root.focus-mode .toggles label:nth-child(4),
+:root.focus-mode .toggles label:nth-child(5) {
+  display: none;
+}
+
+.empty-hint {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding: 0 24px;
+  pointer-events: none;
+}
+
+.empty-hint[hidden] {
+  display: none;
+}
+
+.empty-hint > div {
+  display: grid;
+  gap: 4px;
+  width: min(420px, calc(100vw - 48px));
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px dashed currentColor;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-align: left;
+  backdrop-filter: blur(6px);
+}
+
+#emptyTitle,
+#emptySub {
+  display: block;
+}
+
+.empty-hint span {
+  color: var(--muted);
+}
+
+.empty-hint ul {
+  margin: 10px 0 0 16px;
+  padding: 0;
+  color: var(--muted);
+}
+
+.info-panel {
+  position: fixed;
+  left: 12px;
+  bottom: 64px;
+  z-index: 75;
+  width: 382px;
+  max-width: calc(100vw - 24px);
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+}
+
+.info-panel[hidden] {
+  display: none;
+}
+
+.info-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 4px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.info-panel a {
+  color: var(--text);
+  text-decoration: none;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.info-panel a:hover {
+  background: var(--surface-2);
+}
+
+.info-badge {
+  position: fixed;
+  left: 12px;
+  bottom: 14px;
+  z-index: 74;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(10, 27, 46, 0.7);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+}
+
+.info-dot {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #123153;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.info-dot:hover {
+  background: #1f3c60;
+}
+
+:root[data-theme="bright"] .info-badge {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b1d33;
+  border-color: var(--border);
+}
+
+:root[data-theme="bright"] .info-badge .info-dot {
+  background: #ffffff;
+  color: #0b1d33;
+  border-color: var(--border);
+}
+
+:root[data-theme="bright"] .info-badge .info-dot:hover {
+  background: #eef2f7;
+}
+
+:root[data-theme="bright"] .info-panel {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0b1d33;
+  border-color: var(--border);
+}
+
+:root[data-theme="bright"] .info-panel header {
+  border-color: var(--border);
+}
+
+:root[data-theme="bright"] .info-panel a {
+  background: #ffffff;
+  color: #0b1d33;
+  border-color: var(--border);
+}
+
+:root[data-theme="bright"] .info-panel a:hover,
+:root[data-theme="bright"] .info-panel .btn:hover {
+  background: #eef2f7;
+}
+
+.context-menu {
+  position: fixed;
+  z-index: 90;
+  min-width: 206px;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(34, 34, 34, 0.96);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+}
+
+.context-menu button {
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: #444;
+  color: #f5f5f5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.context-menu button:hover {
+  background: #666;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.48);
+}
+
+.modal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 85;
+  width: min(780px, calc(100vw - 28px));
+  max-height: min(82vh, 760px);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.help-modal {
+  width: min(452px, calc(100vw - 28px));
+  border-radius: 14px;
+}
+
+.modal[hidden],
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 18px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.modal p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.modal-content {
+  padding: 16px 18px 22px;
+  overflow: auto;
+}
+
+.modal-content h3 {
+  margin: 18px 0 8px;
+  font-size: 16px;
+}
+
+.modal-content h3:first-child {
+  margin-top: 0;
+}
+
+.modal-content ul,
+.modal-content ol {
+  margin: 0 0 10px 24px;
+  padding: 0;
+}
+
+.modal-content li {
+  margin: 2px 0;
+}
+
+.modal-content kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.close {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.reader-modal {
+  width: min(920px, calc(100vw - 28px));
+}
+
+.reader-head {
+  align-items: flex-start;
+}
+
+.reader-actions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.reader-cards {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  overflow: auto;
+}
+
+.reader-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel-strong) 84%, transparent);
+}
+
+.reader-step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.reader-num {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.reader-card h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.reader-note,
+.reader-extra-note {
+  white-space: pre-wrap;
+  line-height: 1.38;
+}
+
+.reader-extra-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reader-extra {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 8px;
+  padding-left: 10px;
+  border-left: 3px solid var(--border);
+}
+
+.reader-edit {
+  display: none;
+  gap: 8px;
+  padding: 10px;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.reader-edit.open {
+  display: grid;
+}
+
+.reader-edit .row {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: 8px;
+}
+
+.reader-edit input,
+.reader-edit textarea {
+  width: 100%;
+  min-height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 6px 8px;
+}
+
+.reader-edit textarea {
+  min-height: 78px;
+  resize: vertical;
+}
+
+.reader-edit .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(1200px 800px at 50% 25%, #0b1f33 0%, #07131f 55%, #050c14 100%), linear-gradient(180deg, #07131f 0%, #050c14 100%);
+  color: #fff;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.splash.hide {
+  display: none;
+}
+
+.splash:not(.hide) ~ .empty-hint {
+  display: none !important;
+}
+
+.splash-inner {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.brand-logo {
+  width: 720px;
+  max-width: min(68vw, calc(100vw - 36px));
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 8px 22px rgba(30, 170, 255, 0.24));
+}
+
+.brand-logo circle {
+  fill: #fff;
+  stroke: #005caa;
+  stroke-width: 2;
+}
+
+.splash h1 {
+  margin: 0;
+  font-size: clamp(54px, 11vw, 110px);
+  line-height: 1;
+  letter-spacing: 0;
+  color: #fff;
+  text-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.splash h1 strong {
+  color: inherit;
+}
+
+.splash p,
+.splash small {
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+}
+
+.splash-by {
+  margin-top: 12px !important;
+}
+
+@media (max-width: 760px) {
+  .toolbar {
+    left: 8px;
+    top: 8px;
+    width: calc(100vw - 16px);
+    max-height: 52vh;
+    padding: 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .toolbar-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .head-left {
+    flex: 1 1 100%;
+    gap: 10px;
+  }
+
+  .file-name {
+    max-width: calc(100vw - 118px);
+  }
+
+  .head-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .head-actions #readerButton,
+  .head-actions .toggle-button,
+  .head-actions #helpButton {
+    flex: 1 1 104px;
+    min-width: 0;
+  }
+
+  .head-actions #langToggle,
+  .head-actions #themeToggle {
+    flex: 0 0 auto;
+  }
+
+  .toolbar-head .file-button {
+    min-height: 36px;
+  }
+
+  .empty-hint {
+    align-items: start;
+    padding: min(430px, 56vh) 24px 0;
+    justify-items: center;
+  }
+
+  .empty-hint > div {
+    width: min(420px, calc(100vw - 48px));
+  }
+
+  .toolbar-grid.commands .btn {
+    flex: 1 1 120px;
+  }
+
+  .control-row {
+    gap: 8px;
+  }
+
+  .control-field {
+    min-width: 0;
+  }
+
+  .control-field input[type="range"] {
+    width: 112px;
+  }
+
+  .reader-head {
+    flex-direction: column;
+  }
+
+  .reader-actions {
+    flex-wrap: wrap;
+  }
+
+  .reader-edit .row {
+    grid-template-columns: 1fr;
+  }
+}
+  </style>
+</head>
+<body>
+  <div id="pmSplash" class="splash" role="dialog" aria-label="ArcAtlas">
+    <div class="splash-inner">
+      <svg class="brand-logo" aria-hidden="true" viewBox="0 30 200.7 57">
+        <defs>
+          <linearGradient id="pmLogoGradient" x1="0" x2="1">
+            <stop offset="0" stop-color="#52b0ff"></stop>
+            <stop offset="1" stop-color="#005caa"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M10.4,60c20-33.3,40-33.3,60,0,20,33.3,40,33.3,60,0,20-33.3,40-33.3,60,0" fill="none" stroke="url(#pmLogoGradient)" stroke-width="4" stroke-linecap="round"></path>
+        <circle cx="10.4" cy="60" r="6"></circle>
+        <circle cx="70.4" cy="60" r="6"></circle>
+        <circle cx="130.4" cy="60" r="6"></circle>
+        <circle cx="190.4" cy="60" r="6"></circle>
+      </svg>
+      <h1><strong>Arc</strong>Atlas</h1>
+      <p class="splash-by">by Brajesh Kumar</p>
+      <p>Story Path Mapping Tool</p>
+      <small id="splashVersion">v1.1.6-clean</small>
+    </div>
+  </div>
+
+  <canvas id="mapCanvas" aria-label="ArcAtlas canvas"></canvas>
+  <svg id="routeLayer" class="route-layer" aria-hidden="true"></svg>
+  <div id="midLayer" class="mid-layer" aria-hidden="true"></div>
+  <div id="pointLayer" class="point-layer" aria-label="Map points"></div>
+
+  <section id="toolbar" class="toolbar" aria-label="ArcAtlas controls">
+    <header class="toolbar-head">
+      <div class="head-left">
+        <label class="file-button" for="imageInput" role="button" tabindex="0"><span>Load map</span></label>
+        <input id="imageInput" type="file" accept="image/*" aria-hidden="true" tabindex="-1">
+        <div id="fileName" class="file-name">No project loaded</div>
+      </div>
+      <div class="head-actions">
+        <button id="readerButton" class="btn" type="button">Reader</button>
+        <label class="btn toggle-button"><input id="focusMode" type="checkbox"><span>Focus</span></label>
+        <button id="helpButton" class="btn" type="button">Help</button>
+        <button id="langToggle" class="btn small" type="button">DE</button>
+        <button id="themeToggle" class="btn icon" type="button" title="Theme">&#127912;</button>
+      </div>
+    </header>
+
+    <input id="projectInput" type="file" accept=".plotmap.json,application/json" aria-hidden="true" tabindex="-1">
+
+    <div class="control-row chapter-controls">
+      <label><input id="chapterMode" type="checkbox"><span>Chapter start</span></label>
+      <input id="chapterStart" type="number" min="1" step="1" value="1" aria-label="Chapter start number">
+    </div>
+
+    <div class="control-row toggles">
+      <span id="visibilityLabel" class="inline-caption">Visibility</span>
+      <label><input id="showLabels" type="checkbox" checked><span>Labels</span></label>
+      <label><input id="showLocation" type="checkbox" checked><span>Location</span></label>
+      <label><input id="showNotes" type="checkbox" checked><span>Notes</span></label>
+      <label><input id="showDuration" type="checkbox" checked><span>Duration</span></label>
+      <span class="row-divider" aria-hidden="true"></span>
+      <label><input id="showLines" type="checkbox" checked><span>Lines</span></label>
+      <label><input id="showEdit" type="checkbox" checked><span>Edit</span></label>
+    </div>
+
+    <div class="control-row types">
+      <span id="pointTypesLabel" class="inline-caption">Point types</span>
+      <label><input id="filter-route" type="checkbox" checked><span>Route</span></label>
+      <label><input id="filter-place" type="checkbox" checked><span>Place</span></label>
+      <label><input id="filter-char" type="checkbox" checked><span>Character</span></label>
+      <label><input id="filter-event" type="checkbox" checked><span>Event</span></label>
+      <label><input id="filter-item" type="checkbox" checked><span>Item</span></label>
+    </div>
+
+    <div class="control-row slider-row">
+      <label class="control-field">Zoom<input id="zoomControl" type="range" min="1" max="5" step="0.01" value="1"></label>
+      <label class="control-field">Font<input id="fontScale" type="range" min="0.75" max="1.6" step="0.05" value="1"></label>
+    </div>
+
+    <div class="control-row slider-row line-row">
+      <label class="control-field">Opacity<input id="opacityControl" type="range" min="0.1" max="1" step="0.01" value="1"></label>
+      <label class="control-field compact">Line<input id="routeColor" type="color" value="#cc3333"></label>
+      <label class="control-field">Width<input id="routeWidth" type="range" min="1" max="12" step="1" value="2"></label>
+    </div>
+
+    <div class="toolbar-grid commands">
+      <button id="undoButton" class="btn" type="button">Undo</button>
+      <button id="redoButton" class="btn" type="button">Redo</button>
+      <button id="saveProject" class="btn" type="button">Save project</button>
+      <button id="loadProject" class="btn" type="button">Load project</button>
+      <button id="exportPng" class="btn" type="button">PNG</button>
+      <button id="clearAll" class="btn danger" type="button">Clear</button>
+    </div>
+  </section>
+
+  <div id="emptyHint" class="empty-hint">
+    <div>
+      <strong id="emptyTitle">ArcAtlas</strong>
+      <span id="emptySub">Load a map image to begin.</span>
+      <ul id="emptySteps">
+        <li id="emptyStep1">1) Load image</li>
+        <li id="emptyStep2">2) Double-click adds a point</li>
+        <li id="emptyStep3">3) Edit via point menu</li>
+      </ul>
+    </div>
+  </div>
+
+  <aside id="infoPanel" class="info-panel" aria-label="ArcAtlas" hidden>
+    <header>
+      <strong>ArcAtlas</strong>
+      <button id="infoClose" class="btn small" type="button">x</button>
+    </header>
+    <a href="https://github.com/brajesh31-dev/arcatlas" target="_blank" rel="noopener">GitHub - Repository</a>
+    <a href="https://brajesh31-dev.github.io/arcatlas/" target="_blank" rel="noopener">Website</a>
+    <a href="https://github.com/brajesh31-dev/arcatlas/releases" target="_blank" rel="noopener">Changelog</a>
+    <a href="https://github.com/brajesh31-dev" target="_blank" rel="noopener">Brajesh Kumar</a>
+  </aside>
+
+  <div id="infoBadge" class="info-badge">
+    <strong>ArcAtlas</strong>
+    <span id="badgeVersion">v1.1.6-clean</span>
+    <button id="infoButton" class="info-dot" type="button" title="Info">i</button>
+  </div>
+
+  <div id="menuLayer" class="menu-layer" aria-live="polite"></div>
+
+  <div id="helpBackdrop" class="modal-backdrop" hidden></div>
+  <section id="helpModal" class="modal help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <header><h2 id="helpTitle">Help</h2><button id="helpClose" class="close" type="button">x</button></header>
+    <div id="helpBody" class="modal-content"></div>
+  </section>
+
+  <div id="readerBackdrop" class="modal-backdrop" hidden></div>
+  <section id="readerModal" class="modal reader-modal" role="dialog" aria-modal="true" aria-labelledby="readerTitle" hidden>
+    <header class="reader-head">
+      <div>
+        <h2 id="readerTitle">Reader</h2>
+        <p id="readerHint">Linear route view.</p>
+      </div>
+      <div class="reader-actions">
+        <label><input id="readerExtras" type="checkbox" checked><span>Context points</span></label>
+        <button id="readerExportHtml" class="btn small" type="button">HTML</button>
+        <button id="readerPrintPdf" class="btn small" type="button">PDF</button>
+        <button id="readerClose" class="close" type="button">x</button>
+      </div>
+    </header>
+    <div id="readerCards" class="reader-cards"></div>
+  </section>
+
+  <script>
+/* src/00-namespace.js */
+(function initNamespace(global) {
+  "use strict";
+  global.PM = global.PM || {};
+  global.PM.APP_VERSION = "1.1.6-clean";
+  global.PM.SCHEMA_VERSION = 1;
+})(globalThis);
+
+
+/* src/constants.js */
+(function constantsModule(PM) {
+  "use strict";
+
+  PM.POINT_TYPES = [
+    { type: "route", icon: "", fallbackLabel: "Route" },
+    { type: "place", icon: "📍", fallbackLabel: "Place" },
+    { type: "char", icon: "👤", fallbackLabel: "Character" },
+    { type: "event", icon: "★", fallbackLabel: "Event" },
+    { type: "item", icon: "◆", fallbackLabel: "Item" }
+  ];
+
+  PM.DEFAULT_SETTINGS = {
+    locale: "en",
+    theme: "deep",
+    filters: {
+      route: true,
+      place: true,
+      char: true,
+      event: true,
+      item: true
+    },
+    showLines: true,
+    showLabels: true,
+    showLocation: true,
+    showNotes: true,
+    showDuration: true,
+    showEdit: true,
+    focusMode: false,
+    chapterMode: false,
+    chapterStart: 1,
+    zoom: 1,
+    opacity: 1,
+    panX: 0,
+    panY: 0,
+    routeColor: "#cc3333",
+    routeWidth: 2,
+    fontScale: 1
+  };
+
+  PM.EMPTY_MAP = {
+    name: "",
+    dataUrl: "",
+    width: 0,
+    height: 0
+  };
+
+  PM.THEMES = ["deep", "bright", "contrast", "burgund", "autumn"];
+
+  PM.getPointType = function getPointType(type) {
+    return PM.POINT_TYPES.find((entry) => entry.type === type) || PM.POINT_TYPES[0];
+  };
+})(globalThis.PM);
+
+
+/* src/i18n.js */
+(function i18nModule(PM) {
+  "use strict";
+
+  const dictionaries = {
+    en: {
+      noProject: "No project loaded",
+      loadMap: "Load map",
+      saveProject: "Save project",
+      loadProject: "Load project",
+      route: "Route",
+      place: "Place",
+      char: "Character",
+      event: "Event",
+      item: "Item",
+      pointTypesFilter: "Point types filter",
+      visibility: "Visibility:",
+      lines: "Lines",
+      labels: "Labels",
+      labelsToggle: "Chapters",
+      location: "Locations",
+      notes: "Notes",
+      notesToggle: "Notes",
+      duration: "Duration",
+      durationToggle: "Show duration",
+      edit: "Edit",
+      editToggle: "Edit buttons",
+      zoom: "Zoom",
+      opacity: "Opacity",
+      line: "Line",
+      width: "Width",
+      font: "Font",
+      focus: "Focus",
+      chapterStart: "Chapter numbering",
+      undo: "Undo",
+      redo: "Redo",
+      reader: "Reader",
+      png: "PNG",
+      clear: "Clear",
+      help: "Help",
+      helpTitle: "Tutorial",
+      close: "Close",
+      empty: "Load a map image to begin.",
+      emptyStep1: "1) Load image",
+      emptyStep2: "2) Double-click adds a point",
+      emptyStep3: "3) Edit via point menu (=)",
+      clearConfirm: "Delete all points?",
+      deleteConfirm: "Delete point?",
+      editLabel: "Edit label",
+      editChapter: "Edit chapter",
+      value: "Value",
+      setLocation: "Set plot location",
+      showLocation: "Show location",
+      hideLocation: "Hide location",
+      editNote: "Edit note",
+      showNote: "Show note",
+      hideNote: "Hide note",
+      setDuration: "Set duration",
+      changeType: "Change point type",
+      helperOn: "Skip number (helper point)",
+      helperOff: "Use number",
+      deletePoint: "Delete",
+      chooseType: "Choose point type",
+      projectSavedName: "ArcAtlas project",
+      readerHint: "Linear view of the route. Context points are assigned to the nearest numbered route point.",
+      contextPoints: "Context points",
+      saveHtml: "HTML",
+      printPdf: "PDF",
+      save: "Save",
+      cancel: "Cancel",
+      jump: "Jump to map",
+      chapter: "Chapter",
+      untitled: "Untitled",
+      noRoute: "No numbered route points yet.",
+      invalidProject: "This is not a clean ArcAtlas .plotmap.json project.",
+      loadFailed: "Could not load the file.",
+      exportFailed: "Export failed.",
+      popupBlocked: "Please allow pop-ups for PDF export.",
+      helpHtml: "<p><strong>Welcome!</strong> Quick start:</p><ol><li><strong>Load image</strong> (top left)</li><li><strong>Double-click</strong> on the map to add a point</li><li>Use the point <strong>context menu</strong> via (=)</li></ol><h3>Editing</h3><ul><li><strong>Point type:</strong> Route/Place/Character/Event/Item</li><li><strong>Skip number</strong> (helper point)</li><li><strong>Set duration</strong> (hourglass)</li><li><strong>Lines</strong> connect the route</li></ul><h3>Filters & Display</h3><ul><li><strong>Focus Mode:</strong> hides non-route points</li><li><strong>Show Notes, Chapters, Chapter numbering</strong></li><li><strong>Zoom/Opacity/Font size</strong> via sliders</li></ul><h3>Project / Export</h3><ul><li><strong>Save project</strong> writes a versioned .plotmap.json file</li><li><strong>Load project</strong> opens a .plotmap.json file</li><li><strong>Reader</strong> provides HTML/PDF reading views</li><li><strong>PNG</strong> renders the current view</li></ul><h3>Keyboard</h3><ul><li><kbd>Ctrl</kbd> + <kbd>Scroll</kbd>: page zoom</li><li><kbd>T</kbd>: cycle theme</li><li><kbd>Esc</kbd>: close modals / skip splash</li></ul><h3>Tips</h3><ul><li>Zoom in for precise placement before double-click</li><li>Use helper points for branching or line shaping</li><li>Save your .plotmap.json project regularly</li></ul><p>Video tutorial coming soon ✨</p>"
+    },
+    de: {
+      noProject: "Kein Projekt geladen",
+      loadMap: "Laden",
+      saveProject: "Projekt speichern",
+      loadProject: "Projekt laden",
+      route: "Route",
+      place: "Ort",
+      char: "Charakter",
+      event: "Ereignis",
+      item: "Item",
+      pointTypesFilter: "Punktarten Filter",
+      visibility: "Sichtbarkeit:",
+      lines: "Linien",
+      labels: "Labels",
+      labelsToggle: "Kapitel",
+      location: "Handlungsorte",
+      notes: "Notizen",
+      notesToggle: "Notizen",
+      duration: "Dauer",
+      durationToggle: "Dauer anzeigen",
+      edit: "Bearbeiten",
+      editToggle: "Edit-Buttons",
+      zoom: "Zoom",
+      opacity: "Deckkraft",
+      line: "Linie",
+      width: "Stärke",
+      font: "Schrift",
+      focus: "Fokus-Modus",
+      chapterStart: "Kapitel-Nummerierung",
+      undo: "Rückgängig",
+      redo: "Wiederholen",
+      reader: "Reader",
+      png: "PNG",
+      clear: "Leeren",
+      help: "Anleitung",
+      helpTitle: "Tutorial",
+      close: "Schließen",
+      empty: "Lade eine Karte, um zu beginnen.",
+      emptyStep1: "1) Bild laden",
+      emptyStep2: "2) Doppelklick fügt einen Punkt hinzu",
+      emptyStep3: "3) Bearbeiten über Punkt-Menü (=)",
+      clearConfirm: "Alle Punkte löschen?",
+      deleteConfirm: "Punkt löschen?",
+      editLabel: "Label bearbeiten",
+      editChapter: "Kapitel bearbeiten",
+      value: "Wert",
+      setLocation: "Handlungsort setzen",
+      showLocation: "Ort anzeigen",
+      hideLocation: "Ort ausblenden",
+      editNote: "Notiz bearbeiten",
+      showNote: "Notiz anzeigen",
+      hideNote: "Notiz ausblenden",
+      setDuration: "Dauer setzen",
+      changeType: "Punkttyp ändern",
+      helperOn: "Nummer auslassen (Hilfspunkt)",
+      helperOff: "Nummer verwenden",
+      deletePoint: "Löschen",
+      chooseType: "Punkttyp wählen",
+      projectSavedName: "ArcAtlas Projekt",
+      readerHint: "Lineare Ansicht der Route. Kontextpunkte werden dem nächsten nummerierten Routenpunkt zugeordnet.",
+      contextPoints: "Kontextpunkte",
+      saveHtml: "HTML",
+      printPdf: "PDF",
+      save: "Speichern",
+      cancel: "Abbrechen",
+      jump: "Zur Karte",
+      chapter: "Kapitel",
+      untitled: "Ohne Titel",
+      noRoute: "Noch keine nummerierten Routenpunkte.",
+      invalidProject: "Das ist kein cleanes ArcAtlas .plotmap.json Projekt.",
+      loadFailed: "Datei konnte nicht geladen werden.",
+      exportFailed: "Export fehlgeschlagen.",
+      popupBlocked: "Bitte Pop-ups für PDF-Export erlauben.",
+      helpHtml: "<p><strong>Willkommen!</strong> Schnellstart:</p><ol><li><strong>Bild laden</strong> (oben links)</li><li><strong>Doppelklick</strong> auf die Karte fügt einen Punkt hinzu</li><li>Punkt-<strong>Kontextmenü</strong> über (=) nutzen</li></ol><h3>Bearbeiten</h3><ul><li><strong>Punkttyp:</strong> Route/Ort/Charakter/Ereignis/Item</li><li><strong>Nummer auslassen</strong> (Hilfspunkt)</li><li><strong>Dauer setzen</strong> (Sanduhr)</li><li><strong>Linien</strong> verbinden die Route</li></ul><h3>Filter & Darstellung</h3><ul><li><strong>Fokus-Modus:</strong> blendet Nicht-Routenpunkte aus</li><li><strong>Notizen, Kapitel, Kapitel-Nummerierung</strong> anzeigen</li><li><strong>Zoom/Deckkraft/Schriftgröße</strong> per Regler</li></ul><h3>Projekt / Export</h3><ul><li><strong>Projekt speichern</strong> schreibt eine versionierte .plotmap.json Datei</li><li><strong>Projekt laden</strong> öffnet eine .plotmap.json Datei</li><li><strong>Reader</strong> erzeugt HTML/PDF-Leseansichten</li><li><strong>PNG</strong> rendert die aktuelle Ansicht</li></ul><h3>Tastatur</h3><ul><li><kbd>Ctrl</kbd> + <kbd>Scroll</kbd>: Seitenzoom</li><li><kbd>T</kbd>: Theme wechseln</li><li><kbd>Esc</kbd>: Modals schließen / Splash überspringen</li></ul><h3>Tipps</h3><ul><li>Vor dem Doppelklick für präzise Platzierung hineinzoomen</li><li>Hilfspunkte für Abzweigungen oder Linienform nutzen</li><li>Dein .plotmap.json Projekt regelmäßig speichern</li></ul><p>Video-Tutorial kommt noch ✨</p>"
+    }
+  };
+
+  function normalizeLocale(value) {
+    return String(value || "").toLowerCase().startsWith("de") ? "de" : "en";
+  }
+
+  PM.I18n = {
+    dictionaries,
+    normalizeLocale,
+    t(locale, key) {
+      const lang = normalizeLocale(locale);
+      return (dictionaries[lang] && dictionaries[lang][key]) || dictionaries.en[key] || key;
+    },
+    pointLabel(locale, type) {
+      return this.t(locale, type);
+    }
+  };
+})(globalThis.PM);
+
+
+/* src/utils.js */
+(function utilsModule(PM) {
+  "use strict";
+
+  PM.clamp = function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  };
+
+  PM.round4 = function round4(value) {
+    return Math.round((Number(value) || 0) * 10000) / 10000;
+  };
+
+  PM.clone = function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  };
+
+  PM.uid = function uid(prefix) {
+    const head = prefix || "pt";
+    if (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function") {
+      return `${head}-${globalThis.crypto.randomUUID()}`;
+    }
+    return `${head}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  };
+
+  PM.escapeHtml = function escapeHtml(value) {
+    return String(value || "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      "\"": "&quot;",
+      "'": "&#39;"
+    })[char]);
+  };
+
+  PM.downloadText = function downloadText(filename, content, type) {
+    const blob = new Blob([content], { type: type || "text/plain;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+  };
+
+  PM.safeFilename = function safeFilename(name, fallback) {
+    const cleaned = String(name || "").replace(/\.[^.]+$/, "").replace(/[^\w.-]+/g, "_").replace(/^_+|_+$/g, "");
+    return cleaned || fallback || "PlotMap";
+  };
+
+  PM.formatDateStamp = function formatDateStamp(date) {
+    return (date || new Date()).toISOString().slice(0, 10).replace(/-/g, "");
+  };
+})(globalThis.PM);
+
+
+/* src/state.js */
+(function stateModule(PM) {
+  "use strict";
+
+  function normalizeSettings(input) {
+    const base = PM.clone(PM.DEFAULT_SETTINGS);
+    const raw = input || {};
+    const settings = { ...base, ...raw };
+    settings.locale = PM.I18n.normalizeLocale(settings.locale);
+    settings.theme = PM.THEMES.includes(settings.theme) ? settings.theme : base.theme;
+    settings.filters = { ...base.filters, ...(raw.filters || {}) };
+    settings.chapterStart = Math.max(1, parseInt(settings.chapterStart, 10) || 1);
+    settings.zoom = PM.clamp(Number(settings.zoom) || 1, 1, 5);
+    settings.opacity = PM.clamp(Number(settings.opacity) || 1, 0.1, 1);
+    settings.panX = Number(settings.panX) || 0;
+    settings.panY = Number(settings.panY) || 0;
+    settings.routeWidth = PM.clamp(parseInt(settings.routeWidth, 10) || 2, 1, 12);
+    settings.fontScale = PM.clamp(Number(settings.fontScale) || 1, 0.75, 1.6);
+    settings.routeColor = /^#[0-9a-f]{6}$/i.test(settings.routeColor || "") ? settings.routeColor : base.routeColor;
+    return settings;
+  }
+
+  function normalizeMap(input) {
+    const raw = input || {};
+    return {
+      name: String(raw.name || ""),
+      dataUrl: String(raw.dataUrl || ""),
+      width: Math.max(0, parseInt(raw.width, 10) || 0),
+      height: Math.max(0, parseInt(raw.height, 10) || 0)
+    };
+  }
+
+  function normalizePoint(raw) {
+    const input = raw || {};
+    const type = PM.POINT_TYPES.some((entry) => entry.type === input.type) ? input.type : "route";
+    return {
+      id: String(input.id || PM.uid("pt")),
+      x: PM.clamp(Number(input.x) || 0, 0, 1),
+      y: PM.clamp(Number(input.y) || 0, 0, 1),
+      type,
+      label: String(input.label || ""),
+      note: String(input.note || ""),
+      location: String(input.location || ""),
+      duration: String(input.duration || ""),
+      helper: Boolean(input.helper)
+    };
+  }
+
+  function createEmptyProject(settings) {
+    return {
+      schemaVersion: PM.SCHEMA_VERSION,
+      appVersion: PM.APP_VERSION,
+      map: PM.clone(PM.EMPTY_MAP),
+      settings: normalizeSettings(settings),
+      points: []
+    };
+  }
+
+  function normalizeProject(input) {
+    const raw = input || createEmptyProject();
+    return {
+      schemaVersion: PM.SCHEMA_VERSION,
+      appVersion: String(raw.appVersion || PM.APP_VERSION),
+      map: normalizeMap(raw.map),
+      settings: normalizeSettings(raw.settings),
+      points: Array.isArray(raw.points) ? raw.points.map(normalizePoint) : []
+    };
+  }
+
+  function computeRouteInfo(points, settings) {
+    const stepById = new Map();
+    const displayById = new Map();
+    const numberedRoutes = [];
+    let step = 1;
+    for (const point of points) {
+      if (point.type !== "route") continue;
+      if (point.helper) {
+        stepById.set(point.id, "");
+        displayById.set(point.id, "");
+        continue;
+      }
+      const display = settings.chapterMode ? settings.chapterStart + step - 1 : step;
+      stepById.set(point.id, step);
+      displayById.set(point.id, display);
+      numberedRoutes.push(point);
+      step += 1;
+    }
+    return { stepById, displayById, numberedRoutes };
+  }
+
+  function isPointVisible(point, settings) {
+    if (settings.focusMode && point.type !== "route") return false;
+    return Boolean(settings.filters[point.type]);
+  }
+
+  function createStore(project) {
+    let state = normalizeProject(project);
+    let dirty = false;
+    const listeners = new Set();
+    const undoStack = [];
+    const redoStack = [];
+
+    function snapshot() {
+      return JSON.stringify({
+        map: state.map,
+        settings: state.settings,
+        points: state.points
+      });
+    }
+
+    function restoreSnapshot(serialized) {
+      const parsed = JSON.parse(serialized);
+      state = normalizeProject({
+        schemaVersion: PM.SCHEMA_VERSION,
+        appVersion: state.appVersion,
+        map: parsed.map,
+        settings: parsed.settings,
+        points: parsed.points
+      });
+    }
+
+    function emit() {
+      const exposed = api.getState();
+      listeners.forEach((listener) => listener(exposed));
+    }
+
+    function commit(mutator, options) {
+      const opts = { history: true, dirty: true, emit: true, ...(options || {}) };
+      const before = opts.history ? snapshot() : "";
+      mutator(state);
+      state = normalizeProject(state);
+      if (opts.history && before !== snapshot()) {
+        undoStack.push(before);
+        redoStack.length = 0;
+      }
+      if (opts.dirty) dirty = true;
+      if (opts.emit) emit();
+    }
+
+    const api = {
+      getState() {
+        return PM.clone(state);
+      },
+      getLiveState() {
+        return state;
+      },
+      subscribe(listener) {
+        listeners.add(listener);
+        listener(api.getState());
+        return () => listeners.delete(listener);
+      },
+      isDirty() {
+        return dirty;
+      },
+      markSaved() {
+        dirty = false;
+      },
+      createCheckpoint() {
+        return snapshot();
+      },
+      commitCheckpoint(checkpoint) {
+        if (checkpoint && checkpoint !== snapshot()) {
+          undoStack.push(checkpoint);
+          redoStack.length = 0;
+          dirty = true;
+          emit();
+        }
+      },
+      setProject(projectInput) {
+        state = normalizeProject(projectInput);
+        undoStack.length = 0;
+        redoStack.length = 0;
+        dirty = false;
+        emit();
+      },
+      reset() {
+        state = createEmptyProject({ locale: state.settings.locale, theme: state.settings.theme });
+        undoStack.length = 0;
+        redoStack.length = 0;
+        dirty = false;
+        emit();
+      },
+      setMap(map) {
+        commit((draft) => {
+          draft.map = normalizeMap(map);
+          draft.settings.zoom = 1;
+          draft.settings.opacity = 1;
+          draft.settings.panX = 0;
+          draft.settings.panY = 0;
+        }, { history: false });
+      },
+      setSettings(patch) {
+        commit((draft) => {
+          draft.settings = normalizeSettings({ ...draft.settings, ...patch });
+        }, { history: false });
+      },
+      setFilter(type, value) {
+        commit((draft) => {
+          draft.settings.filters[type] = Boolean(value);
+        }, { history: false });
+      },
+      addPoint(point) {
+        let id = "";
+        commit((draft) => {
+          const next = normalizePoint(point);
+          id = next.id;
+          draft.points.push(next);
+        });
+        return id;
+      },
+      insertRoutePointAfter(pointId, x, y) {
+        let id = "";
+        commit((draft) => {
+          const index = draft.points.findIndex((point) => point.id === pointId);
+          const next = normalizePoint({ x, y, type: "route" });
+          id = next.id;
+          draft.points.splice(index >= 0 ? index + 1 : draft.points.length, 0, next);
+        });
+        return id;
+      },
+      patchPoint(pointId, patch, options) {
+        commit((draft) => {
+          const point = draft.points.find((entry) => entry.id === pointId);
+          if (!point) return;
+          Object.assign(point, patch);
+        }, options);
+      },
+      deletePoint(pointId) {
+        commit((draft) => {
+          draft.points = draft.points.filter((point) => point.id !== pointId);
+        });
+      },
+      clearPoints() {
+        commit((draft) => {
+          draft.points = [];
+        });
+      },
+      replacePoints(points) {
+        commit((draft) => {
+          draft.points = Array.isArray(points) ? points : [];
+        });
+      },
+      undo() {
+        if (!undoStack.length) return;
+        const before = snapshot();
+        const previous = undoStack.pop();
+        redoStack.push(before);
+        restoreSnapshot(previous);
+        dirty = true;
+        emit();
+      },
+      redo() {
+        if (!redoStack.length) return;
+        const before = snapshot();
+        const next = redoStack.pop();
+        undoStack.push(before);
+        restoreSnapshot(next);
+        dirty = true;
+        emit();
+      },
+      canUndo() {
+        return undoStack.length > 0;
+      },
+      canRedo() {
+        return redoStack.length > 0;
+      }
+    };
+
+    return api;
+  }
+
+  PM.normalizeSettings = normalizeSettings;
+  PM.normalizeMap = normalizeMap;
+  PM.normalizePoint = normalizePoint;
+  PM.createEmptyProject = createEmptyProject;
+  PM.normalizeProject = normalizeProject;
+  PM.computeRouteInfo = computeRouteInfo;
+  PM.isPointVisible = isPointVisible;
+  PM.createStore = createStore;
+})(globalThis.PM);
+
+
+/* src/serialization.js */
+(function serializationModule(PM) {
+  "use strict";
+
+  function projectToJson(project) {
+    const normalized = PM.normalizeProject(project);
+    return JSON.stringify({
+      schemaVersion: PM.SCHEMA_VERSION,
+      appVersion: PM.APP_VERSION,
+      map: normalized.map,
+      settings: normalized.settings,
+      points: normalized.points
+    }, null, 2);
+  }
+
+  function parseProjectJson(text) {
+    const parsed = JSON.parse(String(text || ""));
+    if (!parsed || parsed.schemaVersion !== PM.SCHEMA_VERSION || !Array.isArray(parsed.points)) {
+      throw new Error("Invalid clean ArcAtlas project");
+    }
+    return PM.normalizeProject(parsed);
+  }
+
+  PM.Serialization = {
+    projectToJson,
+    parseProjectJson
+  };
+})(globalThis.PM);
+
+
+/* src/exporters.js */
+(function exportersModule(PM) {
+  "use strict";
+
+  function distance(a, b) {
+    const dx = (a.x || 0) - (b.x || 0);
+    const dy = (a.y || 0) - (b.y || 0);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function buildReaderChapters(project) {
+    const state = PM.normalizeProject(project);
+    const routeInfo = PM.computeRouteInfo(state.points, state.settings);
+    const routes = routeInfo.numberedRoutes;
+    const chapters = routes.map((route) => ({
+      point: route,
+      step: routeInfo.displayById.get(route.id),
+      extras: []
+    }));
+
+    const others = state.points.filter((point) => point.type !== "route");
+    for (const point of others) {
+      if (!routes.length) break;
+      let bestIndex = 0;
+      let bestDistance = Number.POSITIVE_INFINITY;
+      routes.forEach((route, index) => {
+        const current = distance(point, route);
+        if (current < bestDistance) {
+          bestDistance = current;
+          bestIndex = index;
+        }
+      });
+      chapters[bestIndex].extras.push(point);
+    }
+
+    return chapters;
+  }
+
+  PM.Exporters = {
+    buildReaderChapters
+  };
+})(globalThis.PM);
+
+
+/* src/theme.js */
+(function themeModule(PM) {
+  "use strict";
+
+  function applyTheme(theme) {
+    const next = PM.THEMES.includes(theme) ? theme : "deep";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("pmTheme", next);
+    } catch (_error) {
+      // localStorage may be unavailable for file URLs in hardened browser setups.
+    }
+  }
+
+  function nextTheme(current) {
+    const index = PM.THEMES.indexOf(current);
+    return PM.THEMES[(index + 1) % PM.THEMES.length] || PM.THEMES[0];
+  }
+
+  function savedTheme() {
+    try {
+      return localStorage.getItem("pmTheme") || "";
+    } catch (_error) {
+      return "";
+    }
+  }
+
+  PM.Theme = {
+    applyTheme,
+    nextTheme,
+    savedTheme
+  };
+})(globalThis.PM);
+
+
+/* src/renderer.js */
+(function rendererModule(PM) {
+  "use strict";
+
+  function createRenderer(canvas, store) {
+    const ctx = canvas.getContext("2d");
+    const image = new Image();
+    let imageReady = false;
+    let activeSrc = "";
+    let latestState = store.getState();
+
+    function resize() {
+      const dpr = Math.max(1, Math.min(2, globalThis.devicePixelRatio || 1));
+      const width = Math.floor(canvas.clientWidth * dpr);
+      const height = Math.floor(canvas.clientHeight * dpr);
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function getViewportSize() {
+      return { width: canvas.clientWidth || innerWidth, height: canvas.clientHeight || innerHeight };
+    }
+
+    function ensureImage(state) {
+      const src = state.map.dataUrl || "";
+      if (!src) {
+        activeSrc = "";
+        imageReady = false;
+        return;
+      }
+      if (src === activeSrc) return;
+      activeSrc = src;
+      imageReady = false;
+      image.onload = () => {
+        imageReady = true;
+        draw();
+        globalThis.dispatchEvent(new CustomEvent("pm:image-ready"));
+      };
+      image.onerror = () => {
+        imageReady = false;
+        draw();
+      };
+      image.src = src;
+    }
+
+    function getImageRect(width, height, state) {
+      const target = state || latestState;
+      const viewportWidth = width || getViewportSize().width;
+      const viewportHeight = height || getViewportSize().height;
+      const imgWidth = imageReady ? image.naturalWidth : target.map.width;
+      const imgHeight = imageReady ? image.naturalHeight : target.map.height;
+      if (!imgWidth || !imgHeight) {
+        return { x: viewportWidth / 2, y: viewportHeight / 2, w: 0, h: 0 };
+      }
+      const scale = Math.min(viewportWidth / imgWidth, viewportHeight / imgHeight) * target.settings.zoom;
+      const w = imgWidth * scale;
+      const h = imgHeight * scale;
+      return {
+        x: (viewportWidth - w) / 2 + target.settings.panX,
+        y: (viewportHeight - h) / 2 + target.settings.panY,
+        w,
+        h
+      };
+    }
+
+    function mapToClient(x, y) {
+      const rect = getImageRect();
+      return {
+        x: rect.x + x * rect.w,
+        y: rect.y + y * rect.h
+      };
+    }
+
+    function clientToMap(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const imgRect = getImageRect();
+      return {
+        x: PM.clamp((clientX - rect.left - imgRect.x) / imgRect.w, 0, 1),
+        y: PM.clamp((clientY - rect.top - imgRect.y) / imgRect.h, 0, 1)
+      };
+    }
+
+    function centerOnPoint(point, targetZoom) {
+      if (!point) return;
+      const size = getViewportSize();
+      const zoom = targetZoom || Math.max(latestState.settings.zoom, 1.8);
+      const imgWidth = imageReady ? image.naturalWidth : latestState.map.width;
+      const imgHeight = imageReady ? image.naturalHeight : latestState.map.height;
+      if (!imgWidth || !imgHeight) return;
+      const scale = Math.min(size.width / imgWidth, size.height / imgHeight) * zoom;
+      const w = imgWidth * scale;
+      const h = imgHeight * scale;
+      store.setSettings({
+        zoom,
+        panX: size.width / 2 - ((size.width - w) / 2 + point.x * w),
+        panY: size.height / 2 - ((size.height - h) / 2 + point.y * h)
+      });
+    }
+
+    function drawLineSet(targetCtx, state, rect) {
+      if (!state.settings.showLines) return;
+      const routePoints = state.points.filter((point) => point.type === "route" && PM.isPointVisible(point, state.settings));
+      if (routePoints.length < 2) return;
+      targetCtx.save();
+      targetCtx.lineCap = "round";
+      targetCtx.lineJoin = "round";
+      targetCtx.lineWidth = state.settings.routeWidth + 2;
+      targetCtx.strokeStyle = "rgba(0, 0, 0, 0.55)";
+      targetCtx.beginPath();
+      routePoints.forEach((point, index) => {
+        const px = rect.x + point.x * rect.w;
+        const py = rect.y + point.y * rect.h;
+        if (index) targetCtx.lineTo(px, py);
+        else targetCtx.moveTo(px, py);
+      });
+      targetCtx.stroke();
+      targetCtx.lineWidth = state.settings.routeWidth;
+      targetCtx.strokeStyle = state.settings.routeColor;
+      targetCtx.beginPath();
+      routePoints.forEach((point, index) => {
+        const px = rect.x + point.x * rect.w;
+        const py = rect.y + point.y * rect.h;
+        if (index) targetCtx.lineTo(px, py);
+        else targetCtx.moveTo(px, py);
+      });
+      targetCtx.stroke();
+      targetCtx.restore();
+    }
+
+    function draw() {
+      const size = getViewportSize();
+      ctx.clearRect(0, 0, size.width, size.height);
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bg") || "#101112";
+      ctx.fillRect(0, 0, size.width, size.height);
+      if (!imageReady) return;
+      const rect = getImageRect(size.width, size.height, latestState);
+      ctx.save();
+      ctx.globalAlpha = latestState.settings.opacity;
+      ctx.drawImage(image, rect.x, rect.y, rect.w, rect.h);
+      ctx.restore();
+    }
+
+    function drawWrappedText(targetCtx, text, x, y, maxWidth, lineHeight) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (targetCtx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      lines.forEach((entry, index) => targetCtx.fillText(entry, x, y + index * lineHeight));
+      return lines.length * lineHeight;
+    }
+
+    function drawPngOverlay(targetCtx, state, rect) {
+      const routeInfo = PM.computeRouteInfo(state.points, state.settings);
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "middle";
+      for (const point of state.points) {
+        if (!PM.isPointVisible(point, state.settings)) continue;
+        const px = rect.x + point.x * rect.w;
+        const py = rect.y + point.y * rect.h;
+        targetCtx.beginPath();
+        targetCtx.arc(px, py, 16, 0, Math.PI * 2);
+        targetCtx.fillStyle = point.helper ? "#d7d2c7" : "#fbfaf5";
+        targetCtx.fill();
+        targetCtx.lineWidth = 2;
+        targetCtx.strokeStyle = "#111";
+        targetCtx.stroke();
+        targetCtx.fillStyle = "#111";
+        if (point.type === "route") {
+          const step = routeInfo.displayById.get(point.id) || "";
+          targetCtx.font = "700 15px system-ui, sans-serif";
+          targetCtx.fillText(String(step), px, py + 1);
+        } else {
+          targetCtx.font = "20px system-ui, sans-serif";
+          targetCtx.fillText(PM.getPointType(point.type).icon, px, py + 1);
+        }
+
+        let labelY = py + 28;
+        const drawBubble = (value, enabled, fill) => {
+          if (!enabled || !value) return;
+          targetCtx.font = "600 12px system-ui, sans-serif";
+          const text = String(value);
+          const width = Math.min(320, Math.max(40, targetCtx.measureText(text).width + 14));
+          const height = 20;
+          targetCtx.fillStyle = fill;
+          targetCtx.fillRect(px - width / 2, labelY - 10, width, height);
+          targetCtx.fillStyle = "#fff";
+          targetCtx.fillText(text, px, labelY);
+          labelY += 23;
+        };
+        drawBubble(point.label, state.settings.showLabels, "rgba(0,0,0,.72)");
+        drawBubble(point.location, state.settings.showLocation, "rgba(36,62,78,.82)");
+        if (state.settings.showNotes && point.note) {
+          targetCtx.font = "500 12px system-ui, sans-serif";
+          const linesHeight = drawWrappedText(targetCtx, point.note, -9999, -9999, 300, 15);
+          const bubbleHeight = Math.max(22, linesHeight + 8);
+          targetCtx.fillStyle = "rgba(0,0,0,.72)";
+          targetCtx.fillRect(px - 160, labelY - 10, 320, bubbleHeight);
+          targetCtx.fillStyle = "#fff";
+          targetCtx.textBaseline = "top";
+          drawWrappedText(targetCtx, point.note, px, labelY - 5, 300, 15);
+          targetCtx.textBaseline = "middle";
+          labelY += bubbleHeight + 4;
+        }
+        drawBubble(point.duration, state.settings.showDuration, "rgba(74,57,30,.86)");
+      }
+    }
+
+    function exportPng() {
+      if (!imageReady) throw new Error("Image not ready");
+      const size = getViewportSize();
+      const out = document.createElement("canvas");
+      out.width = Math.max(1, Math.floor(size.width));
+      out.height = Math.max(1, Math.floor(size.height));
+      const outCtx = out.getContext("2d");
+      outCtx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bg") || "#101112";
+      outCtx.fillRect(0, 0, out.width, out.height);
+      const rect = getImageRect(out.width, out.height, latestState);
+      outCtx.save();
+      outCtx.globalAlpha = latestState.settings.opacity;
+      outCtx.drawImage(image, rect.x, rect.y, rect.w, rect.h);
+      outCtx.restore();
+      drawLineSet(outCtx, latestState, rect);
+      drawPngOverlay(outCtx, latestState, rect);
+      return new Promise((resolve, reject) => {
+        out.toBlob((blob) => blob ? resolve(blob) : reject(new Error("PNG export failed")), "image/png");
+      });
+    }
+
+    store.subscribe((state) => {
+      latestState = state;
+      ensureImage(state);
+      draw();
+    });
+
+    globalThis.addEventListener("resize", resize);
+    resize();
+
+    return {
+      resize,
+      draw,
+      mapToClient,
+      clientToMap,
+      centerOnPoint,
+      getImageRect,
+      exportPng,
+      hasImage() {
+        return imageReady;
+      }
+    };
+  }
+
+  PM.createRenderer = createRenderer;
+})(globalThis.PM);
+
+
+/* src/menu.js */
+(function menuModule(PM) {
+  "use strict";
+
+  function createMenuController(layer, store) {
+    let menu = null;
+    let editor = null;
+
+    function close() {
+      if (menu) menu.remove();
+      menu = null;
+    }
+
+    function closeEditor() {
+      if (editor) editor.remove();
+      editor = null;
+    }
+
+    function place(element, x, y) {
+      const pad = 8;
+      document.body.appendChild(element);
+      const rect = element.getBoundingClientRect();
+      element.style.left = `${Math.min(x, innerWidth - rect.width - pad)}px`;
+      element.style.top = `${Math.min(y, innerHeight - rect.height - pad)}px`;
+    }
+
+    function addButton(parent, label, action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        action();
+      });
+      parent.appendChild(button);
+      return button;
+    }
+
+    function showTextEditor({ title, label, value, multiline, onSave }) {
+      close();
+      closeEditor();
+      const locale = store.getLiveState().settings.locale;
+      const backdrop = document.createElement("div");
+      backdrop.className = "point-editor-backdrop";
+      const panel = document.createElement("form");
+      panel.className = "point-editor";
+      panel.innerHTML = [
+        `<h2>${PM.escapeHtml(title)}</h2>`,
+        `<label><span>${PM.escapeHtml(label || PM.I18n.t(locale, "value"))}</span>${multiline ? `<textarea name="value">${PM.escapeHtml(value || "")}</textarea>` : `<input name="value" value="${PM.escapeHtml(value || "")}">`}</label>`,
+        "<div class=\"point-editor-actions\">",
+        `<button class="btn small" type="submit">${PM.escapeHtml(PM.I18n.t(locale, "save"))}</button>`,
+        `<button class="btn small" type="button" data-cancel>${PM.escapeHtml(PM.I18n.t(locale, "cancel"))}</button>`,
+        "</div>"
+      ].join("");
+      editor = document.createElement("div");
+      editor.append(backdrop, panel);
+      document.body.appendChild(editor);
+      const field = panel.elements.value;
+      field.focus();
+      if (field.select) field.select();
+      const finish = () => closeEditor();
+      backdrop.addEventListener("click", finish);
+      panel.querySelector("[data-cancel]").addEventListener("click", finish);
+      panel.addEventListener("submit", (event) => {
+        event.preventDefault();
+        onSave(field.value);
+        finish();
+      });
+    }
+
+    function showTypeMenu(x, y, onType) {
+      close();
+      const state = store.getLiveState();
+      const locale = state.settings.locale;
+      menu = document.createElement("div");
+      menu.className = "context-menu";
+      menu.setAttribute("role", "menu");
+      for (const type of PM.POINT_TYPES) {
+        addButton(menu, `${type.icon ? `${type.icon} ` : ""}${PM.I18n.pointLabel(locale, type.type)}`, () => {
+          const selected = type.type;
+          close();
+          onType(selected);
+        });
+      }
+      layer.appendChild(menu);
+      place(menu, x, y);
+    }
+
+    function showPointMenu(x, y, pointId) {
+      close();
+      const state = store.getLiveState();
+      const locale = state.settings.locale;
+      const point = state.points.find((entry) => entry.id === pointId);
+      if (!point) return;
+      const locationVisible = Boolean(point.location) && !(PM.isPointFieldHidden && PM.isPointFieldHidden(pointId, "location"));
+      const noteVisible = Boolean(point.note) && !(PM.isPointFieldHidden && PM.isPointFieldHidden(pointId, "note"));
+      menu = document.createElement("div");
+      menu.className = "context-menu";
+      menu.setAttribute("role", "menu");
+
+      addButton(menu, PM.I18n.t(locale, point.type === "route" ? "editChapter" : "editLabel"), () => {
+        showTextEditor({
+          title: PM.I18n.t(locale, point.type === "route" ? "editChapter" : "editLabel"),
+          label: PM.I18n.t(locale, "labels"),
+          value: point.label,
+          onSave: (value) => store.patchPoint(pointId, { label: value })
+        });
+      });
+      addButton(menu, PM.I18n.t(locale, "setLocation"), () => {
+        showTextEditor({
+          title: PM.I18n.t(locale, "setLocation"),
+          label: PM.I18n.t(locale, "location"),
+          value: point.location,
+          onSave: (value) => store.patchPoint(pointId, { location: value.trim() })
+        });
+      });
+      addButton(menu, PM.I18n.t(locale, locationVisible ? "hideLocation" : "showLocation"), () => {
+        if (PM.setPointFieldHidden) PM.setPointFieldHidden(pointId, "location", locationVisible);
+        else if (PM.togglePointField) PM.togglePointField(pointId, "location");
+        close();
+      });
+      addButton(menu, PM.I18n.t(locale, "editNote"), () => {
+        showTextEditor({
+          title: PM.I18n.t(locale, "editNote"),
+          label: PM.I18n.t(locale, "notes"),
+          value: point.note,
+          multiline: true,
+          onSave: (value) => store.patchPoint(pointId, { note: value })
+        });
+      });
+      addButton(menu, PM.I18n.t(locale, noteVisible ? "hideNote" : "showNote"), () => {
+        if (PM.setPointFieldHidden) PM.setPointFieldHidden(pointId, "note", noteVisible);
+        else if (PM.togglePointField) PM.togglePointField(pointId, "note");
+        close();
+      });
+      if (point.type === "route") {
+        addButton(menu, PM.I18n.t(locale, point.helper ? "helperOff" : "helperOn"), () => {
+          store.patchPoint(pointId, { helper: !point.helper });
+          close();
+        });
+      }
+      addButton(menu, PM.I18n.t(locale, "changeType"), () => {
+        showTypeMenu(x, y, (type) => store.patchPoint(pointId, { type, helper: type === "route" ? point.helper : false }));
+      });
+      addButton(menu, `⏳ ${PM.I18n.t(locale, "setDuration")}`, () => {
+        showTextEditor({
+          title: PM.I18n.t(locale, "setDuration"),
+          label: PM.I18n.t(locale, "duration"),
+          value: point.duration,
+          onSave: (value) => store.patchPoint(pointId, { duration: value.trim() })
+        });
+      });
+      addButton(menu, PM.I18n.t(locale, "deletePoint"), () => {
+        if (confirm(PM.I18n.t(locale, "deleteConfirm"))) store.deletePoint(pointId);
+        close();
+      });
+
+      layer.appendChild(menu);
+      place(menu, x, y);
+    }
+
+    document.addEventListener("pointerdown", (event) => {
+      if (menu && !menu.contains(event.target)) close();
+    }, true);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") close();
+      if (event.key === "Escape") closeEditor();
+    });
+
+    return {
+      close,
+      showTypeMenu,
+      showPointMenu
+    };
+  }
+
+  PM.createMenuController = createMenuController;
+})(globalThis.PM);
+
+
+/* src/point-ui.js */
+(function pointUiModule(PM) {
+  "use strict";
+
+  function createPointUi(pointLayer, midLayer, routeLayer, store, renderer, menuController) {
+    const pointNodes = new Map();
+    const fieldHidden = new Map();
+    let latestState = store.getState();
+
+    function hiddenFor(pointId) {
+      if (!fieldHidden.has(pointId)) {
+        fieldHidden.set(pointId, { location: false, note: false });
+      }
+      return fieldHidden.get(pointId);
+    }
+
+    function makePointNode(point) {
+      const element = document.createElement("div");
+      element.className = "point";
+      element.dataset.id = point.id;
+      element.innerHTML = [
+        "<span class=\"point-icon\"></span>",
+        "<span class=\"point-number\"></span>",
+        "<button class=\"point-menu-button\" type=\"button\" title=\"Menu\">≡</button>",
+        "<span class=\"point-label\"></span>",
+        "<span class=\"point-location\"></span>",
+        "<span class=\"point-note\"></span>",
+        "<span class=\"point-duration\"></span>"
+      ].join("");
+      pointLayer.appendChild(element);
+
+      element.querySelector(".point-menu-button").addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        menuController.showPointMenu(event.clientX, event.clientY, point.id);
+      });
+
+      let drag = null;
+      element.addEventListener("pointerdown", (event) => {
+        if (event.target.closest("button")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        menuController.close();
+        drag = {
+          checkpoint: store.createCheckpoint(),
+          pointerId: event.pointerId
+        };
+        element.setPointerCapture(event.pointerId);
+      });
+
+      element.addEventListener("pointermove", (event) => {
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        const pos = renderer.clientToMap(event.clientX, event.clientY);
+        store.patchPoint(point.id, pos, { history: false, dirty: true });
+      });
+
+      element.addEventListener("pointerup", (event) => {
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        element.releasePointerCapture(event.pointerId);
+        store.commitCheckpoint(drag.checkpoint);
+        drag = null;
+      });
+
+      element.addEventListener("pointercancel", () => {
+        drag = null;
+      });
+
+      return element;
+    }
+
+    function updatePointNode(point, routeInfo) {
+      const element = pointNodes.get(point.id) || makePointNode(point);
+      pointNodes.set(point.id, element);
+      const settings = latestState.settings;
+      const visible = PM.isPointVisible(point, settings);
+      element.classList.toggle("hidden", !visible);
+      element.classList.toggle("helper", point.helper);
+      element.classList.toggle("route", point.type === "route");
+      element.classList.toggle("place", point.type === "place");
+      element.classList.toggle("char", point.type === "char");
+      element.classList.toggle("event", point.type === "event");
+      element.classList.toggle("item", point.type === "item");
+      const screen = renderer.mapToClient(point.x, point.y);
+      element.style.left = `${screen.x}px`;
+      element.style.top = `${screen.y}px`;
+      element.querySelector(".point-icon").textContent = point.type === "route" ? "" : PM.getPointType(point.type).icon;
+      element.querySelector(".point-number").textContent = point.type === "route" ? (routeInfo.displayById.get(point.id) || "") : "";
+      const label = element.querySelector(".point-label");
+      const location = element.querySelector(".point-location");
+      const note = element.querySelector(".point-note");
+      label.textContent = settings.showLabels ? point.label : "";
+      const hidden = hiddenFor(point.id);
+      location.textContent = settings.showLocation && !hidden.location ? point.location : "";
+      note.textContent = settings.showNotes && !hidden.note ? point.note : "";
+      element.querySelector(".point-duration").textContent = settings.showDuration ? point.duration : "";
+      element.querySelector(".point-menu-button").hidden = !settings.showEdit;
+      updateStackVars(element, label, location, note);
+    }
+
+    function stackHeight(element) {
+      if (!element || !element.textContent) return 0;
+      const style = getComputedStyle(element);
+      if (style.display === "none" || style.visibility === "hidden") return 0;
+      return element.getBoundingClientRect().height;
+    }
+
+    function updateStackVars(element, label, location, note) {
+      element.style.setProperty("--lbl-h", `${stackHeight(label)}px`);
+      element.style.setProperty("--loc-h", `${stackHeight(location)}px`);
+      element.style.setProperty("--note-h", `${stackHeight(note)}px`);
+    }
+
+    function updateMidpoints(routePoints) {
+      midLayer.textContent = "";
+      const settings = latestState.settings;
+      if (!settings.showLines || !settings.showEdit || !settings.filters.route) return;
+      for (let index = 1; index < routePoints.length; index += 1) {
+        const a = routePoints[index - 1];
+        const b = routePoints[index];
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const screen = renderer.mapToClient(mx, my);
+        const midpoint = document.createElement("button");
+        midpoint.type = "button";
+        midpoint.className = "midpoint";
+        midpoint.title = "Insert route point";
+        midpoint.style.left = `${screen.x}px`;
+        midpoint.style.top = `${screen.y}px`;
+        midpoint.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          store.insertRoutePointAfter(a.id, mx, my);
+        });
+        midLayer.appendChild(midpoint);
+      }
+    }
+
+    function updateRouteLayer(routePoints) {
+      routeLayer.textContent = "";
+      const settings = latestState.settings;
+      const width = Math.max(innerWidth, document.documentElement.clientWidth || 0);
+      const height = Math.max(innerHeight, document.documentElement.clientHeight || 0);
+      routeLayer.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      if (!settings.showLines || routePoints.length < 2) return;
+      const pointsAttr = routePoints.map((point) => {
+        const screen = renderer.mapToClient(point.x, point.y);
+        return `${screen.x},${screen.y}`;
+      }).join(" ");
+      const shadow = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      shadow.setAttribute("points", pointsAttr);
+      shadow.setAttribute("stroke", "rgba(0,0,0,.56)");
+      shadow.setAttribute("stroke-width", String(Math.max(1, settings.routeWidth) + 2));
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      line.setAttribute("points", pointsAttr);
+      line.setAttribute("stroke", settings.routeColor);
+      line.setAttribute("stroke-width", String(Math.max(1, settings.routeWidth)));
+      routeLayer.append(shadow, line);
+    }
+
+    function render(state) {
+      latestState = state;
+      document.documentElement.style.setProperty("--font-scale", String(state.settings.fontScale));
+      const routeInfo = PM.computeRouteInfo(state.points, state.settings);
+      const liveIds = new Set(state.points.map((point) => point.id));
+      for (const [id, node] of pointNodes) {
+        if (!liveIds.has(id)) {
+          node.remove();
+          pointNodes.delete(id);
+        }
+      }
+      state.points.forEach((point) => updatePointNode(point, routeInfo));
+      const visibleRoutes = state.points.filter((point) => point.type === "route" && PM.isPointVisible(point, state.settings));
+      updateRouteLayer(visibleRoutes);
+      updateMidpoints(visibleRoutes);
+    }
+
+    store.subscribe(render);
+    globalThis.addEventListener("resize", () => render(store.getState()));
+    globalThis.addEventListener("pm:image-ready", () => render(store.getState()));
+    PM.isPointFieldHidden = function isPointFieldHidden(pointId, field) {
+      return Boolean(hiddenFor(pointId)[field]);
+    };
+    PM.togglePointField = function togglePointField(pointId, field) {
+      const hidden = hiddenFor(pointId);
+      hidden[field] = !hidden[field];
+      render(store.getState());
+    };
+    PM.setPointFieldHidden = function setPointFieldHidden(pointId, field, isHidden) {
+      hiddenFor(pointId)[field] = Boolean(isHidden);
+      render(store.getState());
+    };
+
+    return {
+      render
+    };
+  }
+
+  PM.createPointUi = createPointUi;
+})(globalThis.PM);
+
+
+/* src/reader.js */
+(function readerModule(PM) {
+  "use strict";
+
+  function createReader(elements, store, renderer) {
+    const {
+      modal,
+      backdrop,
+      cards,
+      closeButton,
+      extrasToggle,
+      exportHtmlButton,
+      printPdfButton,
+      title,
+      hint,
+      extrasLabel
+    } = elements;
+
+    function close() {
+      modal.hidden = true;
+      backdrop.hidden = true;
+    }
+
+    function open() {
+      render();
+      backdrop.hidden = false;
+      modal.hidden = false;
+    }
+
+    function text(locale, key) {
+      return PM.I18n.t(locale, key);
+    }
+
+    function editForm(point, locale) {
+      const form = document.createElement("div");
+      form.className = "reader-edit";
+      form.innerHTML = [
+        "<div class=\"row\">",
+        `<input class="reader-edit-label" value="${PM.escapeHtml(point.label)}" aria-label="${PM.escapeHtml(text(locale, "editLabel"))}">`,
+        `<input class="reader-edit-duration" value="${PM.escapeHtml(point.duration)}" aria-label="${PM.escapeHtml(text(locale, "duration"))}">`,
+        "</div>",
+        `<textarea class="reader-edit-note" aria-label="${PM.escapeHtml(text(locale, "notes"))}">${PM.escapeHtml(point.note)}</textarea>`,
+        "<div class=\"actions\">",
+        `<button class="btn small reader-save" type="button">${PM.escapeHtml(text(locale, "save"))}</button>`,
+        `<button class="btn small reader-cancel" type="button">${PM.escapeHtml(text(locale, "cancel"))}</button>`,
+        "</div>"
+      ].join("");
+      form.querySelector(".reader-save").addEventListener("click", () => {
+        store.patchPoint(point.id, {
+          label: form.querySelector(".reader-edit-label").value,
+          duration: form.querySelector(".reader-edit-duration").value,
+          note: form.querySelector(".reader-edit-note").value
+        });
+        render();
+      });
+      form.querySelector(".reader-cancel").addEventListener("click", () => {
+        form.classList.remove("open");
+      });
+      return form;
+    }
+
+    function makeEditButton(form, locale) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn small";
+      button.textContent = text(locale, "edit");
+      button.addEventListener("click", () => form.classList.toggle("open"));
+      return button;
+    }
+
+    function render() {
+      const state = store.getState();
+      const locale = state.settings.locale;
+      title.textContent = text(locale, "reader");
+      hint.textContent = text(locale, "readerHint");
+      extrasLabel.textContent = text(locale, "contextPoints");
+      exportHtmlButton.textContent = text(locale, "saveHtml");
+      printPdfButton.textContent = text(locale, "printPdf");
+      closeButton.textContent = "x";
+      cards.textContent = "";
+      const chapters = PM.Exporters.buildReaderChapters(state);
+      if (!chapters.length) {
+        const empty = document.createElement("div");
+        empty.className = "reader-card";
+        empty.textContent = text(locale, "noRoute");
+        cards.appendChild(empty);
+        return;
+      }
+      for (const chapter of chapters) {
+        const point = chapter.point;
+        const card = document.createElement("section");
+        card.className = "reader-card";
+        const head = document.createElement("div");
+        head.className = "reader-step";
+        const number = document.createElement("button");
+        number.type = "button";
+        number.className = "reader-num";
+        number.title = text(locale, "jump");
+        number.textContent = String(chapter.step);
+        number.addEventListener("click", () => {
+          close();
+          renderer.centerOnPoint(point);
+        });
+        const heading = document.createElement("h3");
+        heading.textContent = point.label || `${text(locale, "chapter")} ${chapter.step}`;
+        head.append(number, heading);
+        if (point.duration) {
+          const pill = document.createElement("span");
+          pill.className = "pill";
+          pill.textContent = point.duration;
+          head.appendChild(pill);
+        }
+        const form = editForm(point, locale);
+        head.appendChild(makeEditButton(form, locale));
+        card.append(head, form);
+        if (point.note) {
+          const note = document.createElement("div");
+          note.className = "reader-note";
+          note.textContent = point.note;
+          card.appendChild(note);
+        }
+        if (extrasToggle.checked && chapter.extras.length) {
+          const list = document.createElement("ul");
+          list.className = "reader-extra-list";
+          for (const extra of chapter.extras) {
+            const item = document.createElement("li");
+            item.className = "reader-extra";
+            const type = document.createElement("span");
+            type.className = "pill";
+            type.textContent = PM.I18n.pointLabel(locale, extra.type);
+            const body = document.createElement("div");
+            const label = document.createElement("strong");
+            label.textContent = extra.label || PM.I18n.pointLabel(locale, extra.type);
+            body.appendChild(label);
+            if (extra.note) {
+              const note = document.createElement("div");
+              note.className = "reader-extra-note";
+              note.textContent = extra.note;
+              body.appendChild(note);
+            }
+            if (extra.duration) {
+              const dur = document.createElement("span");
+              dur.className = "pill";
+              dur.textContent = extra.duration;
+              body.appendChild(dur);
+            }
+            const extraForm = editForm(extra, locale);
+            item.append(type, body, makeEditButton(extraForm, locale), extraForm);
+            list.appendChild(item);
+          }
+          card.appendChild(list);
+        }
+        cards.appendChild(card);
+      }
+    }
+
+    function readerDocumentHtml() {
+      const state = store.getState();
+      const locale = state.settings.locale;
+      const css = "body{font-family:system-ui,Segoe UI,sans-serif;margin:24px;color:#111;background:#fff}.cards{display:grid;gap:12px;max-width:900px;margin:0 auto}.card{border:1px solid #ddd;border-radius:8px;padding:12px}.step{display:flex;align-items:center;gap:10px}.num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#111;color:#fff;font-weight:800}.pill{border:1px solid #ddd;border-radius:999px;padding:2px 8px;font-size:12px}.note{white-space:pre-wrap;line-height:1.4}.extras{list-style:none;padding:0;display:grid;gap:6px}.extras li{border-left:3px solid #ddd;padding-left:10px}";
+      const chapters = PM.Exporters.buildReaderChapters(state);
+      const body = chapters.map((chapter) => {
+        const point = chapter.point;
+        const extras = chapter.extras.map((extra) => `<li><span class="pill">${PM.escapeHtml(PM.I18n.pointLabel(locale, extra.type))}</span> <strong>${PM.escapeHtml(extra.label || PM.I18n.pointLabel(locale, extra.type))}</strong>${extra.note ? `<div class="note">${PM.escapeHtml(extra.note)}</div>` : ""}${extra.duration ? ` <span class="pill">${PM.escapeHtml(extra.duration)}</span>` : ""}</li>`).join("");
+        return `<section class="card"><div class="step"><span class="num">${PM.escapeHtml(chapter.step)}</span><h2>${PM.escapeHtml(point.label || `${PM.I18n.t(locale, "chapter")} ${chapter.step}`)}</h2>${point.duration ? `<span class="pill">${PM.escapeHtml(point.duration)}</span>` : ""}</div>${point.note ? `<div class="note">${PM.escapeHtml(point.note)}</div>` : ""}${extras ? `<ul class="extras">${extras}</ul>` : ""}</section>`;
+      }).join("");
+      return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="source-app" content="ArcAtlas"><meta name="source-version" content="${PM.APP_VERSION}"><title>PlotReader Export</title><style>${css}</style></head><body><main class="cards">${body}</main></body></html>`;
+    }
+
+    function exportHtml() {
+      const state = store.getState();
+      const name = `${PM.safeFilename(state.map.name, "PlotReader")}_${PM.formatDateStamp()}.html`;
+      PM.downloadText(name, readerDocumentHtml(), "text/html;charset=utf-8");
+    }
+
+    function printPdf() {
+      const win = window.open("", "_blank");
+      if (!win) {
+        alert(PM.I18n.t(store.getLiveState().settings.locale, "popupBlocked"));
+        return;
+      }
+      win.document.open();
+      win.document.write(readerDocumentHtml());
+      win.document.close();
+      setTimeout(() => {
+        win.focus();
+        win.print();
+      }, 150);
+    }
+
+    closeButton.addEventListener("click", close);
+    backdrop.addEventListener("click", close);
+    extrasToggle.addEventListener("change", render);
+    exportHtmlButton.addEventListener("click", exportHtml);
+    printPdfButton.addEventListener("click", printPdf);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") close();
+    });
+
+    store.subscribe(() => {
+      if (!modal.hidden) render();
+    });
+
+    return {
+      open,
+      close,
+      render,
+      exportHtml,
+      printPdf
+    };
+  }
+
+  PM.createReader = createReader;
+})(globalThis.PM);
+
+
+/* src/app.js */
+(function appModule(PM) {
+  "use strict";
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(reader.error || new Error("File read failed"));
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function getImageSize(dataUrl) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+      image.onerror = () => reject(new Error("Image load failed"));
+      image.src = dataUrl;
+    });
+  }
+
+  function readFileAsText(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(reader.error || new Error("File read failed"));
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.readAsText(file);
+    });
+  }
+
+  function boot() {
+    const initialLocale = PM.I18n.normalizeLocale(new URLSearchParams(location.search).get("lang") || navigator.language || "en");
+    const initialTheme = PM.Theme.savedTheme() || "deep";
+    const store = PM.createStore(PM.createEmptyProject({ locale: initialLocale, theme: initialTheme }));
+    const renderer = PM.createRenderer($("mapCanvas"), store);
+    const menu = PM.createMenuController($("menuLayer"), store);
+    PM.createPointUi($("pointLayer"), $("midLayer"), $("routeLayer"), store, renderer, menu);
+    const reader = PM.createReader({
+      modal: $("readerModal"),
+      backdrop: $("readerBackdrop"),
+      cards: $("readerCards"),
+      closeButton: $("readerClose"),
+      extrasToggle: $("readerExtras"),
+      exportHtmlButton: $("readerExportHtml"),
+      printPdfButton: $("readerPrintPdf"),
+      title: $("readerTitle"),
+      hint: $("readerHint"),
+      extrasLabel: $("readerExtras").nextElementSibling
+    }, store, renderer);
+
+    PM.store = store;
+    PM.renderer = renderer;
+
+    const controls = {
+      imageLoadLabel: document.querySelector("label[for='imageInput']"),
+      imageInput: $("imageInput"),
+      projectInput: $("projectInput"),
+      fileName: $("fileName"),
+      pointTypesLabel: $("pointTypesLabel"),
+      visibilityLabel: $("visibilityLabel"),
+      langToggle: $("langToggle"),
+      themeToggle: $("themeToggle"),
+      helpButton: $("helpButton"),
+      infoPanel: $("infoPanel"),
+      infoButton: $("infoButton"),
+      infoClose: $("infoClose"),
+      badgeVersion: $("badgeVersion"),
+      emptySub: $("emptySub"),
+      emptyStep1: $("emptyStep1"),
+      emptyStep2: $("emptyStep2"),
+      emptyStep3: $("emptyStep3"),
+      helpModal: $("helpModal"),
+      helpBackdrop: $("helpBackdrop"),
+      helpClose: $("helpClose"),
+      helpBody: $("helpBody"),
+      emptyHint: $("emptyHint"),
+      saveProject: $("saveProject"),
+      loadProject: $("loadProject"),
+      exportPng: $("exportPng"),
+      clearAll: $("clearAll"),
+      undo: $("undoButton"),
+      redo: $("redoButton"),
+      readerButton: $("readerButton"),
+      focusMode: $("focusMode"),
+      chapterMode: $("chapterMode"),
+      chapterStart: $("chapterStart"),
+      showLines: $("showLines"),
+      showLabels: $("showLabels"),
+      showLocation: $("showLocation"),
+      showNotes: $("showNotes"),
+      showDuration: $("showDuration"),
+      showEdit: $("showEdit"),
+      zoom: $("zoomControl"),
+      opacity: $("opacityControl"),
+      routeColor: $("routeColor"),
+      routeWidth: $("routeWidth"),
+      fontScale: $("fontScale"),
+      filters: {
+        route: $("filter-route"),
+        place: $("filter-place"),
+        char: $("filter-char"),
+        event: $("filter-event"),
+        item: $("filter-item")
+      }
+    };
+
+    function t(key) {
+      return PM.I18n.t(store.getLiveState().settings.locale, key);
+    }
+
+    function setButtonText() {
+      const locale = store.getLiveState().settings.locale;
+      controls.fileName.textContent = store.getLiveState().map.name || PM.I18n.t(locale, "noProject");
+      controls.imageLoadLabel.querySelector("span").textContent = PM.I18n.t(locale, "loadMap");
+      controls.saveProject.textContent = PM.I18n.t(locale, "saveProject");
+      controls.loadProject.textContent = PM.I18n.t(locale, "loadProject");
+      controls.pointTypesLabel.textContent = PM.I18n.t(locale, "pointTypesFilter");
+      controls.visibilityLabel.textContent = PM.I18n.t(locale, "visibility");
+      controls.helpButton.textContent = PM.I18n.t(locale, "help");
+      controls.undo.textContent = PM.I18n.t(locale, "undo");
+      controls.redo.textContent = PM.I18n.t(locale, "redo");
+      controls.readerButton.textContent = `\uD83D\uDCD6 ${PM.I18n.t(locale, "reader")}`;
+      controls.exportPng.textContent = PM.I18n.t(locale, "png");
+      controls.clearAll.textContent = PM.I18n.t(locale, "clear");
+      controls.langToggle.textContent = locale === "en" ? "DE" : "EN";
+      controls.themeToggle.textContent = "\uD83C\uDFA8";
+      const labelMap = {
+        "filter-route": "route",
+        "filter-place": "place",
+        "filter-char": "char",
+        "filter-event": "event",
+        "filter-item": "item",
+        showLines: "lines",
+        showLabels: "labelsToggle",
+        showLocation: "location",
+        showNotes: "notesToggle",
+        showDuration: "durationToggle",
+        showEdit: "editToggle",
+        focusMode: "focus",
+        chapterMode: "chapterStart"
+      };
+      Object.entries(labelMap).forEach(([id, key]) => {
+        const input = $(id);
+        const span = input && input.parentElement && input.parentElement.querySelector("span");
+        if (span) span.textContent = PM.I18n.t(locale, key);
+      });
+      const fieldLabels = [
+        [controls.zoom, "zoom"],
+        [controls.opacity, "opacity"],
+        [controls.routeColor, "line"],
+        [controls.routeWidth, "width"],
+        [controls.fontScale, "font"]
+      ];
+      fieldLabels.forEach(([input, key]) => {
+        if (input && input.parentElement) input.parentElement.firstChild.nodeValue = PM.I18n.t(locale, key);
+      });
+      controls.emptySub.textContent = PM.I18n.t(locale, "empty");
+      controls.emptyStep1.textContent = PM.I18n.t(locale, "emptyStep1");
+      controls.emptyStep2.textContent = PM.I18n.t(locale, "emptyStep2");
+      controls.emptyStep3.textContent = PM.I18n.t(locale, "emptyStep3");
+      controls.helpModal.querySelector("h2").textContent = PM.I18n.t(locale, "helpTitle");
+      controls.helpClose.textContent = PM.I18n.t(locale, "close");
+      controls.helpBody.innerHTML = PM.I18n.t(locale, "helpHtml");
+      controls.badgeVersion.textContent = `v${PM.APP_VERSION}`;
+    }
+
+    function syncControls(state) {
+      document.documentElement.lang = state.settings.locale;
+      document.documentElement.classList.toggle("focus-mode", state.settings.focusMode);
+      PM.Theme.applyTheme(state.settings.theme);
+      controls.emptyHint.hidden = Boolean(state.map.dataUrl);
+      controls.fileName.textContent = state.map.name || t("noProject");
+      for (const [type, input] of Object.entries(controls.filters)) input.checked = Boolean(state.settings.filters[type]);
+      controls.showLines.checked = state.settings.showLines;
+      controls.showLabels.checked = state.settings.showLabels;
+      controls.showLocation.checked = state.settings.showLocation;
+      controls.showNotes.checked = state.settings.showNotes;
+      controls.showDuration.checked = state.settings.showDuration;
+      controls.showEdit.checked = state.settings.showEdit;
+      controls.focusMode.checked = state.settings.focusMode;
+      controls.chapterMode.checked = state.settings.chapterMode;
+      controls.chapterStart.value = String(state.settings.chapterStart);
+      controls.zoom.value = String(state.settings.zoom);
+      controls.opacity.value = String(state.settings.opacity);
+      controls.routeColor.value = state.settings.routeColor;
+      controls.routeWidth.value = String(state.settings.routeWidth);
+      controls.fontScale.value = String(state.settings.fontScale);
+      controls.undo.disabled = !store.canUndo();
+      controls.redo.disabled = !store.canRedo();
+      setButtonText();
+    }
+
+    store.subscribe(syncControls);
+
+    controls.imageInput.addEventListener("change", async () => {
+      const file = controls.imageInput.files && controls.imageInput.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        const size = await getImageSize(dataUrl);
+        store.setMap({ name: file.name, dataUrl, width: size.width, height: size.height });
+      } catch (_error) {
+        alert(t("loadFailed"));
+      } finally {
+        controls.imageInput.value = "";
+      }
+    });
+    controls.imageLoadLabel.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      controls.imageInput.click();
+    });
+
+    controls.saveProject.addEventListener("click", () => {
+      const project = store.getState();
+      const name = `${PM.safeFilename(project.map.name, "PlotMap")}_${PM.formatDateStamp()}.plotmap.json`;
+      PM.downloadText(name, PM.Serialization.projectToJson(project), "application/json;charset=utf-8");
+      store.markSaved();
+    });
+
+    controls.loadProject.addEventListener("click", () => controls.projectInput.click());
+    controls.projectInput.addEventListener("change", async () => {
+      const file = controls.projectInput.files && controls.projectInput.files[0];
+      if (!file) return;
+      try {
+        const text = await readFileAsText(file);
+        store.setProject(PM.Serialization.parseProjectJson(text));
+      } catch (_error) {
+        alert(t("invalidProject"));
+      } finally {
+        controls.projectInput.value = "";
+      }
+    });
+
+    controls.exportPng.addEventListener("click", async () => {
+      try {
+        const blob = await renderer.exportPng();
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `${PM.safeFilename(store.getLiveState().map.name, "PlotMap")}_${PM.formatDateStamp()}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+      } catch (_error) {
+        alert(t("exportFailed"));
+      }
+    });
+
+    controls.clearAll.addEventListener("click", () => {
+      if (confirm(t("clearConfirm"))) store.clearPoints();
+    });
+    controls.undo.addEventListener("click", () => store.undo());
+    controls.redo.addEventListener("click", () => store.redo());
+    controls.readerButton.addEventListener("click", () => reader.open());
+    controls.langToggle.addEventListener("click", () => {
+      const next = store.getLiveState().settings.locale === "en" ? "de" : "en";
+      store.setSettings({ locale: next });
+      history.replaceState(null, "", `?lang=${next}`);
+    });
+    controls.themeToggle.addEventListener("click", () => {
+      const current = store.getLiveState().settings.theme;
+      store.setSettings({ theme: PM.Theme.nextTheme(current) });
+    });
+    controls.infoButton.addEventListener("click", () => {
+      controls.infoPanel.hidden = !controls.infoPanel.hidden;
+    });
+    controls.infoClose.addEventListener("click", () => {
+      controls.infoPanel.hidden = true;
+    });
+
+    function bindSettingCheckbox(input, key) {
+      input.addEventListener("change", () => store.setSettings({ [key]: input.checked }));
+    }
+    bindSettingCheckbox(controls.showLines, "showLines");
+    bindSettingCheckbox(controls.showLabels, "showLabels");
+    bindSettingCheckbox(controls.showLocation, "showLocation");
+    bindSettingCheckbox(controls.showNotes, "showNotes");
+    bindSettingCheckbox(controls.showDuration, "showDuration");
+    bindSettingCheckbox(controls.showEdit, "showEdit");
+    bindSettingCheckbox(controls.focusMode, "focusMode");
+    bindSettingCheckbox(controls.chapterMode, "chapterMode");
+    controls.chapterStart.addEventListener("input", () => store.setSettings({ chapterStart: controls.chapterStart.value }));
+    controls.zoom.addEventListener("input", () => store.setSettings({ zoom: controls.zoom.value }));
+    controls.opacity.addEventListener("input", () => store.setSettings({ opacity: controls.opacity.value }));
+    controls.routeColor.addEventListener("input", () => store.setSettings({ routeColor: controls.routeColor.value }));
+    controls.routeWidth.addEventListener("input", () => store.setSettings({ routeWidth: controls.routeWidth.value }));
+    controls.fontScale.addEventListener("input", () => store.setSettings({ fontScale: controls.fontScale.value }));
+    Object.entries(controls.filters).forEach(([type, input]) => {
+      input.addEventListener("change", () => store.setFilter(type, input.checked));
+    });
+
+    function openHelp() {
+      controls.helpBackdrop.hidden = false;
+      controls.helpModal.hidden = false;
+    }
+    function closeHelp() {
+      controls.helpBackdrop.hidden = true;
+      controls.helpModal.hidden = true;
+    }
+    controls.helpButton.addEventListener("click", openHelp);
+    controls.helpClose.addEventListener("click", closeHelp);
+    controls.helpBackdrop.addEventListener("click", closeHelp);
+
+    const canvas = $("mapCanvas");
+    let pan = null;
+    canvas.addEventListener("pointerdown", (event) => {
+      if (!store.getLiveState().map.dataUrl) return;
+      if (event.button !== 0) return;
+      menu.close();
+      canvas.classList.add("dragging");
+      canvas.setPointerCapture(event.pointerId);
+      const settings = store.getLiveState().settings;
+      pan = {
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        panX: settings.panX,
+        panY: settings.panY
+      };
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      if (!pan || event.pointerId !== pan.pointerId) return;
+      store.setSettings({
+        panX: pan.panX + event.clientX - pan.x,
+        panY: pan.panY + event.clientY - pan.y
+      });
+    });
+    canvas.addEventListener("pointerup", (event) => {
+      if (pan && event.pointerId === pan.pointerId) {
+        canvas.releasePointerCapture(event.pointerId);
+        canvas.classList.remove("dragging");
+        pan = null;
+      }
+    });
+    canvas.addEventListener("pointercancel", () => {
+      canvas.classList.remove("dragging");
+      pan = null;
+    });
+    canvas.addEventListener("dblclick", (event) => {
+      const state = store.getLiveState();
+      if (!state.map.dataUrl) return;
+      const pos = renderer.clientToMap(event.clientX, event.clientY);
+      if (state.settings.focusMode) {
+        store.addPoint({ ...pos, type: "route" });
+      } else {
+        menu.showTypeMenu(event.clientX, event.clientY, (type) => store.addPoint({ ...pos, type }));
+      }
+    });
+
+    window.addEventListener("beforeunload", (event) => {
+      if (!store.isDirty()) return;
+      event.preventDefault();
+      event.returnValue = "";
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        menu.close();
+        closeHelp();
+        $("pmSplash").classList.add("hide");
+      }
+      if (event.key.toLowerCase() === "t" && !event.target.matches("input, textarea")) {
+        const current = store.getLiveState().settings.theme;
+        store.setSettings({ theme: PM.Theme.nextTheme(current) });
+      }
+    });
+
+    function randomizeSplash() {
+      const splash = $("pmSplash");
+      const backgrounds = [
+        "radial-gradient(1000px 520px at 50% 18%, rgba(210,120,60,.28), transparent 60%), linear-gradient(180deg, #1b1210 0%, #120d12 100%)",
+        "radial-gradient(1100px 540px at 50% 20%, rgba(28,110,96,.28), transparent 60%), linear-gradient(180deg, #0e1516 0%, #0a0f14 100%)",
+        "radial-gradient(1100px 520px at 50% 20%, rgba(15,38,66,.35), transparent 60%), linear-gradient(180deg, #0b1f33 0%, #061426 100%)",
+        "radial-gradient(1000px 500px at 50% 18%, rgba(87,35,120,.30), transparent 60%), linear-gradient(180deg, #1a0e2a 0%, #0d122a 100%)",
+        "radial-gradient(1000px 500px at 50% 18%, rgba(130,32,68,.28), transparent 60%), linear-gradient(180deg, #1a0e16 0%, #0a0a14 100%)",
+        "radial-gradient(1100px 540px at 50% 22%, rgba(26,102,120,.28), transparent 60%), linear-gradient(180deg, #0A1823 0%, #08131C 100%)"
+      ];
+      let last = -1;
+      try {
+        last = parseInt(localStorage.getItem("pmLastSplashVariant") || "-1", 10);
+      } catch (_error) {
+        last = -1;
+      }
+      let index = Math.floor(Math.random() * backgrounds.length);
+      if (backgrounds.length > 1 && index === last) {
+        index = (index + 1 + Math.floor(Math.random() * (backgrounds.length - 1))) % backgrounds.length;
+      }
+      splash.dataset.splashVariant = String(index);
+      splash.style.background = backgrounds[index];
+      try {
+        localStorage.setItem("pmLastSplashVariant", String(index));
+      } catch (_error) {
+        // localStorage may be unavailable for file URLs in hardened browser setups.
+      }
+    }
+    randomizeSplash();
+    $("pmSplash").addEventListener("click", () => $("pmSplash").classList.add("hide"));
+    setTimeout(() => $("pmSplash").classList.add("hide"), 3000);
+    $("splashVersion").textContent = `v${PM.APP_VERSION}`;
+    setButtonText();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})(globalThis.PM);
+  </script>
+</body>
+</html>
