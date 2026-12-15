@@ -190,8 +190,12 @@ async function exerciseMinimap(page) {
   }, null, { timeout: 5000 });
 
   const beforeDrag = await page.locator("#minimapPanel").boundingBox();
-  const dragHandle = await page.locator("#minimapDrag").boundingBox();
-  assert(beforeDrag && dragHandle, "Minimap drag handle should be measurable.");
+  // The center of the header may overlap a child action at some font widths.
+  // Start on the visible title, which is inside the drag surface and not a button.
+  const dragTitle = page.locator("#minimapTitle");
+  await dragTitle.hover();
+  const dragHandle = await dragTitle.boundingBox();
+  assert(beforeDrag && dragHandle, "Minimap drag title should be measurable.");
   await page.mouse.move(dragHandle.x + dragHandle.width / 2, dragHandle.y + dragHandle.height / 2);
   await page.mouse.down();
   await page.mouse.move(dragHandle.x + dragHandle.width / 2 - 36, dragHandle.y + dragHandle.height / 2 - 28, { steps: 4 });
