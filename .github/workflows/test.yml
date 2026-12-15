@@ -27,6 +27,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify documentation paths and anchors
+        run: node scripts/check-docs.mjs
+
       - name: Run fast test suite
         run: npm test
 
