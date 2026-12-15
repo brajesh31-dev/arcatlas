@@ -4,7 +4,7 @@
 
 **Plan a story on a map, then walk someone through it one scene at a time.**
 
-[Open the live editor](https://brajesh31-dev.github.io/arcatlas/) · [Browse releases](https://github.com/brajesh31-dev/arcatlas/releases) · [Documentation hub](docs/README.md) · [Report an issue](https://github.com/brajesh31-dev/arcatlas/issues/new/choose)
+[🗺 Open the live editor](https://brajesh31-dev.github.io/arcatlas/) · [📦 Browse releases](https://github.com/brajesh31-dev/arcatlas/releases) · [📚 Documentation hub](docs/README.md) · [🐛 Report an issue](https://github.com/brajesh31-dev/arcatlas/issues/new/choose)
 
 [![ArcAtlas tests](https://github.com/brajesh31-dev/arcatlas/actions/workflows/test.yml/badge.svg)](https://github.com/brajesh31-dev/arcatlas/actions/workflows/test.yml)
 [![ArcAtlas Pages](https://github.com/brajesh31-dev/arcatlas/actions/workflows/pages.yml/badge.svg)](https://github.com/brajesh31-dev/arcatlas/actions/workflows/pages.yml)
@@ -13,7 +13,7 @@ ArcAtlas is a standalone browser editor for story maps. Use a map image as a can
 
 [![ArcAtlas presentation with route progress and visibility controls](assets/screenshots/v1.3.0-01-presentation-sichtfeld-panel.jpg)](assets/screenshots/v1.3.0-01-presentation-sichtfeld-panel.jpg)
 
-> Repository screenshots show v1.3.0 and may contain labels from an earlier build. The editor controls described below use the current English interface.
+> Repository screenshots show v1.3.0 and may contain labels from an earlier build. See the [editor with Finder and MiniMap](assets/screenshots/v1.3.0-03-editor-finder-minimap.jpg), [route progress in Presentation](assets/screenshots/v1.3.0-02-presentation-route-progress.jpg), or the [Reader workflow](assets/screenshots/v1.3.0-09-reader-finder-workflow.jpg). The instructions below use the current English interface.
 
 ## Contents
 
@@ -88,7 +88,7 @@ Open **Present** to advance through visible routes. A route’s progress is inde
 | **Reader HTML** | Share a standalone linear reading view | Not an editor or a copy of the full map. Review its notes and displayed extras before sharing. |
 | **PDF** | Print the Reader layout or choose **Save as PDF** in the browser | Opens a print window; PDF availability, margins and page breaks are browser/OS-dependent. |
 
-**There is no project autosave or cloud sync.** The app can remember some UI preferences in browser storage and warn about unsaved work; neither creates a project backup. Save deliberately before refreshing, switching builds, or replacing the map or project. See [the project format](docs/project-format.md) before hand-editing files.
+**There is no project autosave or cloud sync.** The app can remember some UI preferences in browser storage and warn about unsaved work; neither creates a project backup. Save deliberately before refreshing, switching builds, or replacing the map or project. See [the project format](docs/project-format.md) before hand-editing files, or follow the [export walkthrough](docs/sharing-and-exports.md) to check exactly what a recipient will see.
 
 ## Work offline and make recoverable backups
 
@@ -138,7 +138,7 @@ flowchart LR
 
 | For | Guide |
 | --- | --- |
-| First steps and known examples | [Documentation hub](docs/README.md) · [User guide](docs/user-guide.md) |
+| First steps and known examples | [📚 Documentation hub](docs/README.md) · [User guide](docs/user-guide.md) |
 | Workflows, system design, data and diagrams | [Editor design](docs/editor-design.md) · [Architecture](docs/architecture.md) · [Project format](docs/project-format.md) |
 | Keyboard use and safe sharing | [Accessibility](docs/accessibility.md) · [Privacy](PRIVACY.md) |
 | Verification and release | [Testing](docs/testing.md) · [Release runbook](docs/release-runbook.md) · [Changelog](CHANGELOG.md) |
