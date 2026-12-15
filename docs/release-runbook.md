@@ -26,4 +26,15 @@ When authorized, copy the generated `index.html` to the new `releases/ArcAtlas_v
 
 The Pages workflow builds the editor and stages the generated HTML with `assets/`, `dist/`, `releases/`, and `versions/`. Find the run for the exact commit in [Pages Actions](https://github.com/brajesh31-dev/arcatlas/actions/workflows/pages.yml). Check the hosted version at its repository path, plus an asset and an archived download. If an old run failed, inspect the failed step and compare the target commit and later deployments before calling it a current blocker.
 
+### If verification does not match the build
+
+| Observation | Recheck | What to preserve |
+| --- | --- | --- |
+| The public editor loads but an older feature set appears | Confirm the successful Pages deployment points to the intended commit, then retry without the cached page. Inspect an archived download separately. | Keep the current release tag and archived HTML untouched. |
+| The current page loads but an image or saved link fails | Check the staged relative path under the repository prefix and its case. Confirm the same file is present in the deployment artifact. | Keep public URLs stable unless a move is documented. |
+| The standalone editor works over HTTP but not from disk | Confirm it is the generated self-contained HTML and open it outside the repository tree. Test loading a local project before changing the build. | Keep the shipped HTML available while diagnosing the candidate. |
+| A release ZIP or HTML differs from the verified file | Download the actual asset and compare the hash again. If the public artifact is wrong, document it and prepare a corrective version. | Do not move a published tag or silently swap bytes. |
+
+To check a downloaded file’s SHA-256, use `sha256sum FILE` on Linux, `shasum -a 256 FILE` on macOS, or `Get-FileHash FILE -Algorithm SHA256` in PowerShell. Compare the complete digest, not just the filename, size, or embedded version.
+
 Record the exact source commit; test and browser outcomes; artifact names and checksums; the public URLs actually verified; and anything intentionally out of scope. Respect branch protection and do not delete branches with unique work. For v1.2.0, a tag alone did not mean the full archive, notes and release image were present. Verify each rather than assuming the presence of one proves the others.
