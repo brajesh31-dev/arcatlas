@@ -41,3 +41,14 @@ The store owns the canonical state. Mutations enter through its methods, which n
 ## Checks and limits
 
 Fast checks execute generated script in a Node VM and assert shape, serialization, and fixture behavior. Browser smoke adds interaction and download coverage on Chromium. Neither is a renderer-wide accessibility audit nor a guarantee about printing, large image limits, or third-party embedded project data. Revisit [the data format](project-format.md), [user workflow](user-guide.md), and [the package/deploy boundary](release-runbook.md) when those behaviors change.
+
+## State lifetime and distribution
+
+| Source | Consumers | Lifetime |
+| --- | --- | --- |
+| Project routes and points | Editor, Reader and Presentation | Normalized store and explicitly saved project |
+| Layout and interface preferences | Toolbar, MiniMap and presentation view settings | Best-effort browser-local preferences, not autosave |
+| Current reveal progress | Presentation overlay and derived output | Session/view state, not a data access rule |
+| Generated editor | Local HTML opener and Pages | Immutable historical downloads are separate from main |
+
+The [editor design guide](editor-design.md) explains why one project model has several views. Keep subscriptions one-way from store to renderer and use a store action when editing or adding history. Test a rejected load before altering the project, and compare a generated build from disk and via Pages whenever import, exports or packaging change. See [verification](testing.md) for the exact test boundary.
