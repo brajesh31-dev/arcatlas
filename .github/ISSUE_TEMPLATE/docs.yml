@@ -1,0 +1,17 @@
+name: Documentation issue
+description: Report a missing step, bad link, or outdated editor label
+title: "Docs: "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Guide URL or heading
+    validations:
+      required: true
+  - type: textarea
+    id: mismatch
+    attributes:
+      label: What did you expect and what did you see?
+      description: Include the UI version or URL; do not share private source files.
+    validations:
+      required: true
