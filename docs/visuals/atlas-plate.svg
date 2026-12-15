@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 310" role="img" aria-labelledby="title desc">
+  <title id="title">ArcAtlas story cartography</title>
+  <desc id="desc">An illustrated coastline with a numbered route. A hollow helper changes the line between Arrival and Lookout without adding a chapter.</desc>
+  <defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#719394" opacity=".27"/></pattern></defs>
+  <rect width="1152" height="310" rx="14" fill="#132729"/>
+  <rect x="14" y="14" width="1124" height="282" rx="8" fill="url(#grid)" stroke="#789696"/>
+  <g fill="#eef1da">
+    <text x="46" y="59" font-size="15" font-family="monospace" letter-spacing="4">ARCATLAS  /  STORY PATH MAPPING</text>
+    <text x="44" y="135" font-size="54" font-family="Georgia,serif">Every route tells a story.</text>
+    <text x="47" y="180" font-size="20" font-family="system-ui,sans-serif">Place scenes on a map. Reveal them one at a time.</text>
+    <text x="48" y="248" font-size="16" font-family="monospace" letter-spacing="2">MAP  /  READER  /  PRESENTATION</text>
+  </g>
+  <path d="M708 23C701 57 762 70 754 114C743 174 790 188 824 191C884 197 882 240 932 264L971 289H1127V23Z" fill="#365855"/>
+  <g fill="none" stroke="#7e963f" opacity=".85"><path d="M820 24C786 65 816 143 885 149S928 224 985 244L1058 289"/><path d="M867 24C812 73 853 116 907 128S968 197 1027 215L1127 268"/><path d="M929 24C889 63 916 91 971 101S1008 149 1053 160L1127 199"/></g>
+  <path d="M805 236L889 168L949 108L1054 75" fill="none" stroke="#ffe09b" stroke-width="4" stroke-dasharray="11 7"/>
+  <g fill="#ffe09b" stroke="#132729" stroke-width="2"><circle cx="805" cy="236" r="14"/><circle cx="1054" cy="75" r="14"/></g>
+  <circle cx="889" cy="168" r="7" fill="#365855" stroke="#ffe09b" stroke-width="3"/>
+  <g font-family="monospace" font-size="14" fill="#fff2bf"><text x="827" y="246">ARRIVAL</text><text x="827" y="158">HELPER</text><text x="980" y="54">LOOKOUT</text></g>
+  <g fill="#132729" font-family="monospace" font-size="15" text-anchor="middle"><text x="805" y="241">1</text><text x="1054" y="80">2</text></g>
+</svg>
