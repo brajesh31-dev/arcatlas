@@ -1,0 +1,33 @@
+name: Accessibility barrier
+description: Report a task that is difficult or impossible to finish in ArcAtlas
+body:
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where was the barrier?
+      options:
+        - Editor
+        - Reader
+        - Presentation
+        - Export or print
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Task and result
+      description: Describe the expected behavior, what happened, and whether you could take another path.
+      placeholder: Starting from a loaded sample project, I tried to…
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Browser, revision, zoom or input method (optional)
+      description: Include only details needed to understand the problem.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (optional)
+      description: Describe where keyboard focus or the pointer was. Screenshots and personal data are not required.
