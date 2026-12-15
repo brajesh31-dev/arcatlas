@@ -1,8 +1,10 @@
 # ArcAtlas
 
+![ArcAtlas story cartography: an illustrated route from arrival to lookout](docs/visuals/atlas-plate.svg)
+
 **Plan a story on a map, then walk someone through it one scene at a time.**
 
-[Open the live editor](https://brajesh31-dev.github.io/arcatlas/) · [Browse releases](https://github.com/brajesh31-dev/arcatlas/releases) · [Report an issue](https://github.com/brajesh31-dev/arcatlas/issues/new/choose)
+[Open the live editor](https://brajesh31-dev.github.io/arcatlas/) · [Browse releases](https://github.com/brajesh31-dev/arcatlas/releases) · [Documentation hub](docs/README.md) · [Report an issue](https://github.com/brajesh31-dev/arcatlas/issues/new/choose)
 
 [![ArcAtlas tests](https://github.com/brajesh31-dev/arcatlas/actions/workflows/test.yml/badge.svg)](https://github.com/brajesh31-dev/arcatlas/actions/workflows/test.yml)
 [![ArcAtlas Pages](https://github.com/brajesh31-dev/arcatlas/actions/workflows/pages.yml/badge.svg)](https://github.com/brajesh31-dev/arcatlas/actions/workflows/pages.yml)
@@ -27,6 +29,14 @@ ArcAtlas is a standalone browser editor for story maps. Use a map image as a can
 - [License](#license)
 
 ## Choose how to open ArcAtlas
+
+| Start with | Keep in mind |
+| --- | --- |
+| **Draw and edit** in the map editor | The map is a visual canvas, and scenes belong to a route in order. |
+| **Read** via the Reader view | Numbered steps are shown, but helper points only shape the path. |
+| **Present** from the toolbar | Reveal one path at a time without changing the saved project. |
+| **Share** the right output | Save the editable JSON, or export a view intended to be read. |
+
 
 | I want to… | Use |
 | --- | --- |
@@ -126,12 +136,14 @@ flowchart LR
 
 ## Project guides
 
-- [User guide](docs/user-guide.md): map planning, route helpers, discovery, presenting, and sharing.
-- [Project format](docs/project-format.md): schema, normalization, round trips, and file safety.
-- [Architecture](docs/architecture.md): build and runtime flow, module ownership, and test boundaries.
-- [Contributing](CONTRIBUTING.md): first change, meaningful commits, local checks, and what to include in a PR.
-- [Security](SECURITY.md): reporting sensitive issues and handling project files.
-- [Release runbook](docs/release-runbook.md) and [changelog](CHANGELOG.md): shipping a standalone build and confirming the deployed site.
+| For | Guide |
+| --- | --- |
+| First steps and known examples | [Documentation hub](docs/README.md) · [User guide](docs/user-guide.md) |
+| Workflows, system design, data and diagrams | [Editor design](docs/editor-design.md) · [Architecture](docs/architecture.md) · [Project format](docs/project-format.md) |
+| Keyboard use and safe sharing | [Accessibility](docs/accessibility.md) · [Privacy](PRIVACY.md) |
+| Verification and release | [Testing](docs/testing.md) · [Release runbook](docs/release-runbook.md) · [Changelog](CHANGELOG.md) |
+| Contribution and maintenance | [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Roadmap](ROADMAP.md) |
+| Repository-file coverage | [Checklist mapping](docs/project-checklist.md) |
 
 ## License
 
