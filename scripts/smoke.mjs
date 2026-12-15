@@ -490,6 +490,8 @@ async function exerciseFinderDrawer(page) {
   });
   await page.keyboard.press("Control+K");
   await page.waitForSelector("#commandPalette:not([hidden])");
+  // The previous pointer operation can leave the mouse over an option in narrow layouts.
+  await page.mouse.move(0, 0);
   await page.locator("#commandInput").fill("finder");
   await page.waitForSelector(".command-more-results");
   const commandOptionCount = await page.locator(".command-result[role='option']").count();
@@ -1044,6 +1046,18 @@ async function runViewport(browser, baseUrl, viewport, fixturePath) {
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
   await page.click("#pmSplash");
   await loadProject(page, fixturePath);
+  const priorMap = await page.evaluate(() => PM.store.getLiveState().map.name);
+  const rejected = page.waitForEvent("dialog").then(async (dialog) => {
+    assert(dialog.type() === "alert", "Invalid input should show an error alert.");
+    await dialog.accept();
+  });
+  await page.locator("#projectInput").setInputFiles({
+    name: "external-map.plotmap.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, map: { dataUrl: "https://example.invalid/map.png" }, points: [] }))
+  });
+  await rejected;
+  assert(await page.evaluate(() => PM.store.getLiveState().map.name) === priorMap, "Rejected file should leave the active project intact.");
   await exerciseToolbarMenus(page);
   await exerciseMinimap(page);
   await exerciseWheelZoom(page);
@@ -1066,7 +1080,7 @@ async function runViewport(browser, baseUrl, viewport, fixturePath) {
 
 await mkdir(downloadsDir, { recursive: true });
 const { server, url } = await staticServer();
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {});
 
 try {
   await runViewport(browser, url, { width: 1366, height: 900 }, routeFixturePath);
