@@ -143,14 +143,14 @@ function posDauer(p){
   }
 </style>
 <style id="pm-styles-clean">
-/* Clean absvar: Label (Kapitel) → Notiz → Dauer */
+/* Clean absvar: Label (Chapter) → Note → Dauer */
 .point {
   --gap: 3px;    /* globaler Abstand */
   --lbl-h: 0px;         /* JS setzt echte Höhe */
   --note-h: 0px;        /* JS setzt echte Höhe */
 }
 
-/* Kapitel-Label (nicht .label.note) */
+/* Chapter-Label (nicht .label.note) */
 .point .label:not(.note), .point > .label {
   position:absolute; left:50%; transform:translateX(-50%);
   top: calc(100% + var(--gap));
@@ -158,7 +158,7 @@ function posDauer(p){
   white-space:normal; word-break:break-word; line-height:1.2; padding:2px 6px;
 }
 
-/* Notiz */
+/* Note */
 .point .note {
   position:absolute; left:50%; transform:translateX(-50%);
   top: calc(100% + var(--gap) + var(--lbl-h) + var(--gap));
@@ -238,7 +238,7 @@ html,body{height:100%} body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Aria
   padding:0;margin-left:8px;border-radius:999px;background:#123153;border:1px solid var(--border)}
 #ui .brand-chip .info-dot:hover{background:#1f3c60}
 
-/* --- Anleitung Modal --- */
+/* --- Tutorial Modal --- */
 .pm-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);z-index:9998;display:none}
 .pm-modal{position:fixed;inset:auto auto  auto auto;left:50%;top:50%;transform:translate(-50%,-50%);
   max-width:min(720px,92vw);background:var(--panel);color:var(--txt);border:1px solid var(--border);
@@ -628,7 +628,7 @@ html,body{height:100%} body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Aria
 
 </head>
 <body><div aria-label="Start" class="pm-splash" id="pmSplash" role="dialog"><div class="pm-splash-inner"><h1 class="pm-title" id="pmTitle"><strong>Arc</strong>Atlas</h1><svg aria-hidden="true" class="pm-logo" id="pmLogo"><use href="#pm-logo-sym"></use></svg><p class="pm-by">by Brajesh Kumar</p><div class="pm-splash-verline" id="pmSplashVerline">ArcAtlas v…</div></div></div><svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs><symbol id="pm-logo-sym" viewbox="0 30 200.7 57"><defs><style>.cls-1{fill:#fff;stroke:#005caa;stroke-width:2px}.cls-2{fill:none;stroke:url(#LogoGradient);stroke-linecap:round;stroke-width:4px}</style><lineargradient gradienttransform="translate(146543.5 28841) scale(180 -50)" gradientunits="userSpaceOnUse" id="LogoGradient" x1="-814" x2="-813" y1="576.2" y2="575.2"><stop offset="0" stop-color="#52b0ff"></stop><stop offset="1" stop-color="#005caa"></stop></lineargradient></defs><path class="cls-2" d="M10.4,60c20-33.3,40-33.3,60,0,20,33.3,40,33.3,60,0,20-33.3,40-33.3,60,0"></path><circle class="cls-1" cx="10.4" cy="60" r="6"></circle><circle class="cls-1" cx="70.4" cy="60" r="6"></circle><circle class="cls-1" cx="130.4" cy="60" r="6"></circle><circle class="cls-1" cx="190.4" cy="60" r="6"></circle></symbol></defs></svg>
-<div id="ui"><div class="ui-head"><div class="head-actions"><button class="btn" data-i18n-key="LANG_TOGGLE" id="langToggle">DE</button><button class="btn" id="modeToggle"><span data-i18n-key="TOGGLE_MODE_1">Toggle Mode</span></button><button class="btn" data-i18n-key="TUTORIAL_BTN" id="btnTutorial">Anleitung</button></div></div><input accept="image/*" id="imgInp" type="file"/>
+<div id="ui"><div class="ui-head"><div class="head-actions"><button class="btn" data-i18n-key="LANG_TOGGLE" id="langToggle" hidden disabled style="display:none">EN</button><button class="btn" id="modeToggle"><span data-i18n-key="TOGGLE_MODE_1">Toggle Mode</span></button><button class="btn" data-i18n-key="TUTORIAL_BTN" id="btnTutorial">Tutorial</button></div></div><input accept="image/*" id="imgInp" type="file"/>
 
 <label><input id="kapitelMode" type="checkbox"/><span data-i18n-key="CHAPTER_NUMBERING_2">Chapter Numbering</span></label>
 <span id="kapitelHinweis"></span> 
@@ -642,7 +642,7 @@ html,body{height:100%} body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Aria
 <label class="advanced advanced"><input checked="" id="filterChar" type="checkbox"/><span data-i18n-key="CHARACTER_10">Character</span></label>
 <label class="advanced advanced"><input checked="" id="filterEvent" type="checkbox"/><span data-i18n-key="EVENT_11">Event</span></label>
 <label class="advanced advanced"><input checked="" id="filterItem" type="checkbox"/><span data-i18n-key="ITEM_12">Item</span></label>
-<label class="advanced advanced"><input checked="" id="chkDauer" type="checkbox"/><span data-i18n-key="_SHOW_DURATION_13">⌛ Show Duration</span></label><br/><span data-i18n-key="ZOOM_14">Zoom</span><input id="zoom" max="5" min="1" step="0.01" type="range" value="1"/><br/><span data-i18n-key="OPACITY_15">Opacity</span><input id="opacity" max="1" min="0.1" step="0.01" type="range" value="1"/> <span class="inline-label" data-i18n-key="LINE_COLOR_22">Linienfarbe</span> <input id="routeColor" type="color" value="#cc3333" title="Line color / Linienfarbe" style="width:70px;height:8px;border:2px solid var(--border);border-radius:6px;vertical-align:middle;margin-left:6px;padding:0;background:transparent;" /><br/>
+<label class="advanced advanced"><input checked="" id="chkDauer" type="checkbox"/><span data-i18n-key="_SHOW_DURATION_13">⌛ Show Duration</span></label><br/><span data-i18n-key="ZOOM_14">Zoom</span><input id="zoom" max="5" min="1" step="0.01" type="range" value="1"/><br/><span data-i18n-key="OPACITY_15">Opacity</span><input id="opacity" max="1" min="0.1" step="0.01" type="range" value="1"/> <span class="inline-label" data-i18n-key="LINE_COLOR_22">Line color</span> <input id="routeColor" type="color" value="#cc3333" title="Line color / Line color" style="width:70px;height:8px;border:2px solid var(--border);border-radius:6px;vertical-align:middle;margin-left:6px;padding:0;background:transparent;" /><br/>
 <button id="undo"><span data-i18n-key="_UNDO_16">↺ Undo</span></button><button id="redo"><span data-i18n-key="_REDO_17">↻ Redo</span></button>
 <button id="exportMd"><span data-i18n-key="EXPORT_MD_18">Export MD</span></button><button id="importMd"><span data-i18n-key="IMPORT_MD_19">Import MD</span></button>
 <button id="exportImg"><span data-i18n-key="PNG_20">PNG</span></button><button id="clearAll"><span data-i18n-key="CLEAR_ALL_21">Clear All</span></button>
@@ -653,15 +653,6 @@ let mdExportCount = 1;
 let imgExportCount = 1;
 
 const translations = {
-  de: {
-    pointTypes: {
-      route: { icon: '🗺️', name: 'Routen-Punkt', label: 'Kapitel', filter: 'filterRoute' },
-      place: { icon: '📍', name: 'Ort',           label: 'Ort',     filter: 'filterPlace' },
-      char:  { icon: '👤', name: 'Charakter',     label: 'Charakter', filter: 'filterChar' },
-      event: { icon: '★', name: 'Event',         label: 'Event',   filter: 'filterEvent' },
-      item:  { icon: '🔑', name: 'Item',          label: 'Item',    filter: 'filterItem' }
-    }
-  },
   en: {
     pointTypes: {
       route: { icon: '🗺️', name: 'Route Point',  label: 'Chapter', filter: 'filterRoute' },
@@ -673,13 +664,7 @@ const translations = {
   }
 };
 
-function getLocale() {
-  const urlLang = new URLSearchParams(window.location.search).get('lang');
-  if (urlLang && translations[urlLang]) return urlLang;
-  const docLang = document.documentElement.lang;
-  if (translations[docLang]) return docLang;
-  return navigator.language.startsWith('de') ? 'de' : 'en';
-}
+function getLocale() { return 'en'; }
 
 const locale = getLocale();
 const BASE_POINT_TYPES = ['route', 'place', 'char', 'event', 'item'];
@@ -1357,7 +1342,7 @@ let bucketMap = new Map();
     });
 
     
-let md =  '| Typ | Label | Notiz | X | Y | Route-Step | Dauer |' + '\n'
+let md =  '| Type | Label | Note | X | Y | Route-Step | Duration |' + '\n'
           + '|---|---|---|---|---|---|---|' + '\n';
 
   
@@ -1413,6 +1398,9 @@ document.getElementById('importMd').onclick = () => {
         
         if (cols.length < 8) continue;
         let [ , typ, label, note, xs, ys, step, dauer ] = cols;
+        // Accept point types from older Markdown exports.
+        if (typ === 'Ort') typ = 'Place';
+        if (typ === 'Charakter') typ = 'Character';
         let meta = POINT_TYPES.find(t => t.name === typ) || POINT_TYPES[0];
         newPoints.push({
           ptype: meta.type,
@@ -1549,50 +1537,48 @@ function setStackVars(p){
 }
 </script>
 <script>const uiTranslations = {
-  "TOGGLE_MODE_1":     { "en": "Focus Mode",    "de": "Fokus-Modus" },
-  "CHAPTER_NUMBERING_2":{ "en": "Chapter Numbering", "de": "Kapitel-Nummerierung" },
-  "CHAPTER_3":         { "en": "Chapter",       "de": "Kapitel" },
-  "SHOW_NOTES_4":      { "en": "Show Notes",    "de": "Notizen anzeigen" },
-  "LINES_5":           { "en": "Lines",         "de": "Linien" },
-  "EDIT_BUTTONS_6":    { "en": "Edit-Buttons",  "de": "Edit-Buttons" },
-  "POINT_TYPES_FILTER_7":{ "en": "Point Types Filter", "de": "Punktarten Filter" },
-  "ROUTE_8":           { "en": "Route",         "de": "Route" },
-  "PLACE_9":           { "en": "Place",         "de": "Ort" },
-  "CHARACTER_10":      { "en": "Character",     "de": "Charakter" },
-  "EVENT_11":          { "en": "Event",         "de": "Event" },
-  "ITEM_12":           { "en": "Item",          "de": "Item" },
-  "_SHOW_DURATION_13": { "en": "⌛ Show Duration","de": "⌛ Dauer anzeigen" },
-  "ZOOM_14":           { "en": "Zoom",          "de": "Zoom" },
-  "OPACITY_15":        { "en": "Opacity",       "de": "Deckkraft" },
-  "_UNDO_16":          { "en": "↺ Undo",        "de": "↺ Rückgängig" },
-  "_REDO_17":          { "en": "↻ Redo",        "de": "↻ Wiederholen" },
-  "EXPORT_MD_18":      { "en": "Export MD",     "de": "Export MD" },
-  "IMPORT_MD_19":      { "en": "Import MD",     "de": "Import MD" },
-  "PNG_20":            { "en": "PNG",           "de": "PNG" },
-  "CLEAR_ALL_21":      { "en": "Clear All",     "de": "Alle löschen" },
-  "LINE_COLOR_22":   { "en": "Line color", "de": "Linienfarbe" },
-  "LANG_TOGGLE":       { "en": "DE",            "de": "EN" },
-  "CHOOSE_TYPE":       { "en": "Choose type:",  "de": "Typ wählen:" },
-  "CTX_CHAPTER_EDIT":  { "en": "Chapter Edit",  "de": "Kapitel bearbeiten" },
-  "CTX_NOTE_EDIT":     { "en": "Note Edit",     "de": "Notiz bearbeiten" },
-  "CTX_SHOW_NOTE":     { "en": "Show Note",     "de": "Notiz anzeigen" },
-  "CTX_HIDE_NOTE":     { "en": "Hide Note",     "de": "Notiz verbergen" },
-  "CTX_CHANGE_TYPE":   { "en": "Change Point Type","de": "Punkttyp ändern" },
-  "CTX_SET_DURATION":  { "en": "⌛ Set Duration","de": "⌛ Dauer setzen" },
-  "CTX_HELPER_ON":  { "en": "Skip number (helper point)", "de": "Nummer auslassen (Hilfspunkt)" },
-  "CTX_HELPER_OFF": { "en": "Show number",                 "de": "Nummer anzeigen" },
-  "CTX_DELETE":        { "en": "Delete",        "de": "Löschen" },
-  "TOGGLE_MODE_2":     { "en": "Story Mode",    "de": "Story-Modus" },
-  "FOCUS_MODE":        { "en": "Focus Mode",    "de": "Fokus-Modus" },
-  "STORY_MODE":        { "en": "Story Mode",    "de": "Story-Modus" },
+  "TOGGLE_MODE_1":     { "en": "Focus Mode" },
+  "CHAPTER_NUMBERING_2":{ "en": "Chapter Numbering" },
+  "CHAPTER_3":         { "en": "Chapter" },
+  "SHOW_NOTES_4":      { "en": "Show Notes" },
+  "LINES_5":           { "en": "Lines" },
+  "EDIT_BUTTONS_6":    { "en": "Edit-Buttons" },
+  "POINT_TYPES_FILTER_7":{ "en": "Point Types Filter" },
+  "ROUTE_8":           { "en": "Route" },
+  "PLACE_9":           { "en": "Place" },
+  "CHARACTER_10":      { "en": "Character" },
+  "EVENT_11":          { "en": "Event" },
+  "ITEM_12":           { "en": "Item" },
+  "_SHOW_DURATION_13": { "en": "⌛ Show Duration" },
+  "ZOOM_14":           { "en": "Zoom" },
+  "OPACITY_15":        { "en": "Opacity" },
+  "_UNDO_16":          { "en": "↺ Undo" },
+  "_REDO_17":          { "en": "↻ Redo" },
+  "EXPORT_MD_18":      { "en": "Export MD" },
+  "IMPORT_MD_19":      { "en": "Import MD" },
+  "PNG_20":            { "en": "PNG" },
+  "CLEAR_ALL_21":      { "en": "Clear All" },
+  "LINE_COLOR_22":   { "en": "Line color" },
+  "LANG_TOGGLE":       { "en": "DE" },
+  "CHOOSE_TYPE":       { "en": "Choose type:" },
+  "CTX_CHAPTER_EDIT":  { "en": "Chapter Edit" },
+  "CTX_NOTE_EDIT":     { "en": "Note Edit" },
+  "CTX_SHOW_NOTE":     { "en": "Show Note" },
+  "CTX_HIDE_NOTE":     { "en": "Hide Note" },
+  "CTX_CHANGE_TYPE":   { "en": "Change Point Type" },
+  "CTX_SET_DURATION":  { "en": "⌛ Set Duration" },
+  "CTX_HELPER_ON":  { "en": "Skip number (helper point)" },
+  "CTX_HELPER_OFF": { "en": "Show number" },
+  "CTX_DELETE":        { "en": "Delete" },
+  "TOGGLE_MODE_2":     { "en": "Story Mode" },
+  "FOCUS_MODE":        { "en": "Focus Mode" },
+  "STORY_MODE":        { "en": "Story Mode" },
   "RELOAD_WARN": {
-  "en": "Warning: Reloading will clear the canvas – all points will be lost. Reload anyway? Save before!",
-  "de": "Achtung: Beim Neuladen wird der Canvas geleert – alle Punkte sind weg. Trotzdem neu laden? Speichere vorher!"
+  "en": "Warning: Reloading will clear the canvas – all points will be lost. Reload anyway? Save before!"
 }
 };
 
-let uiLocale = new URLSearchParams(location.search).get('lang') ||
-               (navigator.language.startsWith('de') ? 'de' : 'en');
+let uiLocale = 'en';
 
 function applyUI() {
   document.documentElement.lang = uiLocale;
@@ -1653,7 +1639,7 @@ window.addEventListener('DOMContentLoaded', () => {
   function ensureI18n(){
     window.uiTranslations = window.uiTranslations || {};
     if(!uiTranslations['UI_FONT_SCALE']){
-      uiTranslations['UI_FONT_SCALE'] = { de:'Schriftgröße', en:'Font size' };
+      uiTranslations['UI_FONT_SCALE'] = { en:'Font size' };
     }
   }
 
@@ -1767,19 +1753,19 @@ document.addEventListener('keydown', function (e) {
   window.uiTranslations = window.uiTranslations || {};
   var T = window.uiTranslations;
   function ensure(k,en,de){ T[k]=T[k]||{}; if(!T[k].en) T[k].en=en; if(!T[k].de) T[k].de=de; }
-  ensure('TUTORIAL_BTN','Tutorial','Anleitung');
-  ensure('EMPTY_HINT_TITLE','ArcAtlas {v}','ArcAtlas {v}');
-  ensure('EMPTY_HINT_SUB','To begin, load an image.','Zum Beginnen, lade ein Bild.');
-  ensure('EMPTY_STEP_1','1) Load an image','1) Bild laden');
-  ensure('EMPTY_STEP_2','2) Double-click to add a point','2) Doppelklick fügt einen Punkt hinzu');
-  ensure('EMPTY_STEP_3','3) Edit via point menu (≡)','3) Bearbeiten über Punkt-Menü (≡)');
+  ensure('TUTORIAL_BTN','Tutorial');
+  ensure('EMPTY_HINT_TITLE','ArcAtlas {v}');
+  ensure('EMPTY_HINT_SUB','To begin, load an image.');
+  ensure('EMPTY_STEP_1','1) Load an image');
+  ensure('EMPTY_STEP_2','2) Double-click to add a point');
+  ensure('EMPTY_STEP_3','3) Edit via point menu (≡)');
 })();</script><aside aria-label="Info-Box" class="pm-info" id="pmInfo"><header><div class="ttl">ArcAtlas</div><button class="btn" id="pmInfoClose">×</button></header><div class="links"><a href="https://github.com/brajesh31-dev/arcatlas" rel="noopener" target="_blank">GitHub – Repository</a><a href="https://brajesh31-dev.github.io/arcatlas/" rel="noopener" target="_blank">Website</a><a href="https://github.com/brajesh31-dev/arcatlas/releases" rel="noopener" target="_blank">Changelog</a><a href="#" id="pmLinkTutorial" rel="noopener" style="display:none" target="_blank">Tutorial (YouTube)</a><a href="https://github.com/brajesh31-dev" rel="noopener" target="_blank">Brajesh Kumar</a></div></aside>
-<!-- Anleitung Modal -->
+<!-- Tutorial Modal -->
 <div class="pm-modal-backdrop" id="pmHelpBackdrop" aria-hidden="true"></div>
 <div class="pm-modal" id="pmHelpModal" role="dialog" aria-modal="true" aria-labelledby="pmHelpTitle">
   <header>
-    <h3 id="pmHelpTitle">Anleitung</h3>
-    <button class="close" id="pmHelpClose" type="button">Schließen</button>
+    <h3 id="pmHelpTitle">Tutorial</h3>
+    <button class="close" id="pmHelpClose" type="button">Close</button>
   </header>
   <div class="content"><div id="pmHelpBody"></div></div>
 </div>
@@ -1788,12 +1774,12 @@ document.addEventListener('keydown', function (e) {
   window.uiTranslations = window.uiTranslations || {};
   var T = window.uiTranslations;
   function ensure(k,en,de){ T[k]=T[k]||{}; if(!T[k].en) T[k].en=en; if(!T[k].de) T[k].de=de; }
-  ensure('TUTORIAL_BTN','Tutorial','Anleitung');
-  ensure('EMPTY_HINT_TITLE','ArcAtlas {v}','ArcAtlas {v}');
-  ensure('EMPTY_HINT_SUB','To begin, load an image.','Zum Beginnen, lade ein Bild.');
-  ensure('EMPTY_STEP_1','1) Load an image','1) Bild laden');
-  ensure('EMPTY_STEP_2','2) Double-click to add a point','2) Doppelklick fügt einen Punkt hinzu');
-  ensure('EMPTY_STEP_3','3) Edit via point menu (≡)','3) Bearbeiten über Punkt-Menü (≡)');
+  ensure('TUTORIAL_BTN','Tutorial');
+  ensure('EMPTY_HINT_TITLE','ArcAtlas {v}');
+  ensure('EMPTY_HINT_SUB','To begin, load an image.');
+  ensure('EMPTY_STEP_1','1) Load an image');
+  ensure('EMPTY_STEP_2','2) Double-click to add a point');
+  ensure('EMPTY_STEP_3','3) Edit via point menu (≡)');
 
   var vtxt=(document.documentElement.getAttribute('data-version')||'dev').replace(/^v/i,'');
   var v='v'+vtxt;
@@ -1836,7 +1822,7 @@ document.addEventListener('keydown', function (e) {
     var qLang = new URLSearchParams(location.search).get('lang');
     var navLang = ((navigator.language||'en').toLowerCase().startsWith('de')) ? 'de' : 'en';
     var current = document.documentElement.getAttribute('lang') || 'en';
-    document.documentElement.setAttribute('lang', qLang || navLang || current);
+    document.documentElement.setAttribute('lang', 'en');
 window.uiLocale = document.documentElement.getAttribute('lang');
     window.uiLocale = document.documentElement.getAttribute('lang');
   }catch(e){}
@@ -1854,12 +1840,12 @@ window.uiLocale = document.documentElement.getAttribute('lang');
   window.uiTranslations = window.uiTranslations || {};
   var T = window.uiTranslations;
   function ensure(k,en,de){ T[k]=T[k]||{}; if(!T[k].en) T[k].en=en; if(!T[k].de) T[k].de=de; }
-  ensure('TUTORIAL_BTN','Tutorial','Anleitung');
-  ensure('EMPTY_HINT_TITLE','ArcAtlas {v}','ArcAtlas {v}');
-  ensure('EMPTY_HINT_SUB','To begin, load an image.','Zum Beginnen, lade ein Bild.');
-  ensure('EMPTY_STEP_1','1) Load an image','1) Bild laden');
-  ensure('EMPTY_STEP_2','2) Double-click to add a point','2) Doppelklick fügt einen Punkt hinzu');
-  ensure('EMPTY_STEP_3','3) Edit via point menu (≡)','3) Bearbeiten über Punkt-Menü (≡)');
+  ensure('TUTORIAL_BTN','Tutorial');
+  ensure('EMPTY_HINT_TITLE','ArcAtlas {v}');
+  ensure('EMPTY_HINT_SUB','To begin, load an image.');
+  ensure('EMPTY_STEP_1','1) Load an image');
+  ensure('EMPTY_STEP_2','2) Double-click to add a point');
+  ensure('EMPTY_STEP_3','3) Edit via point menu (≡)');
 
   function t(key, fallback){
     var L=(window.uiLocale||document.documentElement.lang||'de');
@@ -1978,16 +1964,6 @@ window.uiLocale = document.documentElement.getAttribute('lang');
   // texts
   var L = (window.uiLocale || document.documentElement.lang || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
   var T = {
-    de: {
-      title:'Anleitung',
-      intro:'Was du hier tun kannst:',
-      l1:'Bild laden',
-      l2:'Doppelklick fügt einen Punkt hinzu',
-      l3:'Bearbeiten über Punkt-Menü (≡)',
-      more:'Tipp: Mit „Fokus-Modus“ blendest du alle Nicht-Routenpunkte aus.',
-      close:'Schließen',
-      btn:'Anleitung'
-    },
     en: {
       title:'Tutorial',
       intro:'What you can do:',
@@ -2034,9 +2010,7 @@ window.uiLocale = document.documentElement.getAttribute('lang');
     langBtn.addEventListener('click', function(){
       setTimeout(function(){
         var L2 = (document.documentElement.lang||'en').toLowerCase().startsWith('de') ? 'de' : 'en';
-        var TT = (L2==='de'?T=({
-          title:'Anleitung',intro:'Was du hier tun kannst:',l1:'Bild laden',l2:'Doppelklick fügt einen Punkt hinzu',l3:'Bearbeiten über Punkt-Menü (≡)',more:'Tipp: Mit „Fokus-Modus“ blendest du alle Nicht-Routenpunkte aus.',close:'Schließen',btn:'Anleitung'
-        }):T=({
+        var TT = (T=({
           title:'Tutorial',intro:'What you can do:',l1:'Load an image',l2:'Double-click to add a point',l3:'Edit via point menu (≡)',more:'Tip: Use “Focus Mode” to hide non-route points.',close:'Close',btn:'Tutorial'
         }));
         var btn2 = document.getElementById('btnTutorial');
@@ -2081,18 +2055,18 @@ window.uiLocale = document.documentElement.getAttribute('lang');
       wrap = document.createElement('label');
       wrap.className = 'file-wrap'; wrap.setAttribute('for','imgInp');
       var btn = document.createElement('span'); btn.className='file-btn'; btn.id='fileBtn';
-      btn.textContent = t('LOAD_BTN','Laden');
+      btn.textContent = t('LOAD_BTN','Load');
       var name = document.createElement('span'); name.className='file-name'; name.id='fileName';
-      name.textContent = t('NO_FILE','Keine ausgewählt');
+      name.textContent = t('NO_FILE','No file selected');
       wrap.appendChild(btn); wrap.appendChild(name);
     }else{
       // Normalize inner structure of an existing wrap (avoid legacy duplicates)
       var btn = wrap.querySelector('.file-btn') || (function(){var b=document.createElement('span'); b.className='file-btn'; wrap.prepend(b); return b;})();
       btn.id = 'fileBtn';
-      btn.textContent = t('LOAD_BTN','Laden');
+      btn.textContent = t('LOAD_BTN','Load');
       var name = wrap.querySelector('.file-name') || (function(){var n=document.createElement('span'); n.className='file-name'; wrap.appendChild(n); return n;})();
       name.id = 'fileName';
-      if(!name.textContent) name.textContent = t('NO_FILE','Keine ausgewählt');
+      if(!name.textContent) name.textContent = t('NO_FILE','No file selected');
     }
 
     // Place the single wrap left of the actions
@@ -2111,7 +2085,7 @@ window.uiLocale = document.documentElement.getAttribute('lang');
     if(input && nameEl){
       input.addEventListener('change', function(){
         var f = input.files && input.files[0];
-        nameEl.textContent = f ? f.name : t('NO_FILE','Keine ausgewählt');
+        nameEl.textContent = f ? f.name : t('NO_FILE','No file selected');
       });
     }
   }
@@ -2128,11 +2102,11 @@ window.uiLocale = document.documentElement.getAttribute('lang');
   function updateI18nTexts(){
     var btn = document.getElementById('fileBtn');
     var name = document.getElementById('fileName');
-    if(btn) btn.textContent = t('LOAD_BTN','Laden');
+    if(btn) btn.textContent = t('LOAD_BTN','Load');
     if(name){
       // only reset if no file chosen
       var input = document.getElementById('imgInp');
-      if(!(input && input.files && input.files.length)) name.textContent = t('NO_FILE','Keine ausgewählt');
+      if(!(input && input.files && input.files.length)) name.textContent = t('NO_FILE','No file selected');
     }
   }
 
@@ -2169,15 +2143,15 @@ window.uiLocale = document.documentElement.getAttribute('lang');
   }
   function updateFileTexts(){
     // also update header labels
-    var tut = document.getElementById('btnTutorial'); if(tut) tut.textContent = t('TUTORIAL_BTN', getLocale()==='de' ? 'Anleitung' : 'Tutorial');
-    var mode = document.getElementById('modeToggle'); if(mode){ var k = getLocale()==='de' ? 'Fokus-Modus' : 'Focus Mode'; var span = mode.querySelector('span'); if(span) span.textContent = t('TOGGLE_MODE_1', k); else mode.textContent=k; }
+    var tut = document.getElementById('btnTutorial'); if(tut) tut.textContent = t('TUTORIAL_BTN', 'Tutorial');
+    var mode = document.getElementById('modeToggle'); if(mode){ var k = 'Focus Mode'; var span = mode.querySelector('span'); if(span) span.textContent = t('TOGGLE_MODE_1', k); else mode.textContent=k; }
     var btn = document.getElementById('fileBtn');
     var name = document.getElementById('fileName');
     var input = document.getElementById('imgInp');
-    if(btn){ btn.textContent = t('LOAD_BTN', getLocale()==='de' ? 'Laden' : 'Load'); }
+    if(btn){ btn.textContent = t('LOAD_BTN', 'Load'); }
     if(name && input){
       if(!(input.files && input.files.length)){
-        name.textContent = t('NO_FILE', getLocale()==='de' ? 'Keine ausgewählt' : 'No file selected');
+        name.textContent = t('NO_FILE', 'No file selected');
       }
     }
   }
@@ -2315,14 +2289,7 @@ window.uiLocale = document.documentElement.getAttribute('lang');
 
 <script id="pm-help-i18n">
 (function(){
-  var HELP = { de: `<p><strong>Willkommen!</strong> So arbeitest du am schnellsten:</p>
-  <ol><li><strong>Bild laden</strong> (oben links)</li><li><strong>Doppelklick</strong> in die Karte → Punkt anlegen</li><li>Punkt-<strong>Kontextmenü</strong> über (≡)</li></ol>
-  <h4>Bearbeiten</h4><ul><li><strong>Punkttyp</strong>: Route/Ort/Charakter/Event/Item</li><li><strong>Nummer auslassen</strong> (Hilfspunkt)</li><li><strong>Dauer setzen</strong> (⏳)</li><li><strong>Linien</strong> verbinden die Route</li></ul>
-  <h4>Filter & Darstellung</h4><ul><li><strong>Fokus‑Modus</strong>: blendet Nicht‑Routenpunkte aus</li><li><strong>Notizen anzeigen</strong>, <strong>Kapitel</strong>, <strong>Kapitel‑Nummerierung</strong></li><li><strong>Zoom/Deckkraft/Schriftgröße</strong> per Regler</li></ul>
-  <h4>Import/Export</h4><ul><li><strong>Export MD</strong> speichert Punkte als Markdown</li><li><strong>Import MD</strong> lädt sie wieder (Struktur unverändert lassen)</li><li><strong>PNG</strong> rendert die Ansicht als Bild</li></ul>
-  <h4>Tastatur</h4><ul class="kbd"><li><kbd>Strg</kbd>+<kbd>Scroll</kbd>: Seitenzoom</li><li><kbd>T</kbd>: Theme umschalten</li><li><kbd>Esc</kbd>: Modale schließen / Splash überspringen</li></ul>
-  <h4>Tipps</h4><ul><li>Präziser setzen: erst zoomen, dann doppelklicken</li><li>Hilfspunkte für Kurven/Verzweigungen</li><li>Regelmäßig <strong>MD exportieren</strong> – dein Savegame</li></ul><p>Video‑Tutorial folgt ✨</p>`,
-  en: `<p><strong>Welcome!</strong> Quick start:</p>
+  var HELP = { en: `<p><strong>Welcome!</strong> Quick start:</p>
   <ol><li><strong>Load image</strong> (top left)</li><li><strong>Double‑click</strong> on the map to add a point</li><li>Use the point <strong>context menu</strong> via (≡)</li></ol>
   <h4>Editing</h4><ul><li><strong>Point type</strong>: Route/Place/Character/Event/Item</li><li><strong>Skip number</strong> (helper point)</li><li><strong>Set duration</strong> (⏳)</li><li><strong>Lines</strong> connect the route</li></ul>
   <h4>Filters & Display</h4><ul><li><strong>Focus Mode</strong>: hides non‑route points</li><li><strong>Show Notes</strong>, <strong>Chapters</strong>, <strong>Chapter numbering</strong></li><li><strong>Zoom/Opacity/Font size</strong> via sliders</li></ul>
@@ -2383,7 +2350,7 @@ window.uiLocale = document.documentElement.getAttribute('lang');
     var langBtn = document.getElementById('langToggle');
     var isDE = (document.documentElement.getAttribute('lang')||'').toLowerCase().startsWith('de') 
                || (langBtn && langBtn.textContent.trim()==='EN');
-    lbl.textContent = isDE ? 'Linienfarbe' : 'Line color';
+    lbl.textContent = 'Line color';
     lbl.setAttribute('title', lbl.textContent);
   }
   function bind(){

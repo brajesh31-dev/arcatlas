@@ -138,14 +138,14 @@ function posDauer(p){
   }
 </style>
 <style id="pm-styles-clean">
-/* Clean absvar: Label (Kapitel) → Notiz → Dauer */
+/* Clean absvar: Label (Chapter) → Note → Dauer */
 .point {
   --gap: 12px;    /* globaler Abstand */
   --lbl-h: 0px;         /* JS setzt echte Höhe */
   --note-h: 0px;        /* JS setzt echte Höhe */
 }
 
-/* Kapitel-Label (nicht .label.note) */
+/* Chapter-Label (nicht .label.note) */
 .point .label:not(.note), .point > .label {
   position:absolute; left:50%; transform:translateX(-50%);
   top: calc(100% + var(--gap));
@@ -153,7 +153,7 @@ function posDauer(p){
   white-space:normal; word-break:break-word; line-height:1.2; padding:2px 6px;
 }
 
-/* Notiz */
+/* Note */
 .point .note {
   position:absolute; left:50%; transform:translateX(-50%);
   top: calc(100% + var(--gap) + var(--lbl-h) + var(--gap));
@@ -197,7 +197,7 @@ function posDauer(p){
 }
 </style></head>
 <body>
-<div id="ui"><input accept="image/*" id="imgInp" type="file"/><button data-i18n-key="LANG_TOGGLE" id="langToggle">DE</button><button id="modeToggle"><span data-i18n-key="TOGGLE_MODE_1">Toggle Mode</span></button>
+<div id="ui"><input accept="image/*" id="imgInp" type="file"/><button data-i18n-key="LANG_TOGGLE" id="langToggle" hidden disabled style="display:none">EN</button><button id="modeToggle"><span data-i18n-key="TOGGLE_MODE_1">Toggle Mode</span></button>
 <br/>
 <label><input id="kapitelMode" type="checkbox"/><span data-i18n-key="CHAPTER_NUMBERING_2">Chapter Numbering</span></label>
 <span id="kapitelHinweis"></span><br/>
@@ -223,15 +223,6 @@ let imgExportCount = 1;
 
 
 const translations = {
-  de: {
-    pointTypes: {
-      route: { icon: '🗺️', name: 'Routen-Punkt', label: 'Kapitel', filter: 'filterRoute' },
-      place: { icon: '📍', name: 'Ort',           label: 'Ort',     filter: 'filterPlace' },
-      char:  { icon: '👤', name: 'Charakter',     label: 'Charakter', filter: 'filterChar' },
-      event: { icon: '★', name: 'Event',         label: 'Event',   filter: 'filterEvent' },
-      item:  { icon: '🔑', name: 'Item',          label: 'Item',    filter: 'filterItem' }
-    }
-  },
   en: {
     pointTypes: {
       route: { icon: '🗺️', name: 'Route Point',  label: 'Chapter', filter: 'filterRoute' },
@@ -243,13 +234,7 @@ const translations = {
   }
 };
 
-function getLocale() {
-  const urlLang = new URLSearchParams(window.location.search).get('lang');
-  if (urlLang && translations[urlLang]) return urlLang;
-  const docLang = document.documentElement.lang;
-  if (translations[docLang]) return docLang;
-  return navigator.language.startsWith('de') ? 'de' : 'en';
-}
+function getLocale() { return 'en'; }
 
 const locale = getLocale();
 const BASE_POINT_TYPES = ['route', 'place', 'char', 'event', 'item'];
@@ -966,7 +951,7 @@ let bucketMap = new Map();
     });
 
     
-let md =  '| Typ | Label | Notiz | X | Y | Route-Step | Dauer |' + '\n'
+let md =  '| Type | Label | Note | X | Y | Route-Step | Duration |' + '\n'
           + '|---|---|---|---|---|---|---|' + '\n';
 
   
@@ -1023,6 +1008,9 @@ document.getElementById('importMd').onclick = () => {
         
         if (cols.length < 8) continue;
         let [ , typ, label, note, xs, ys, step, dauer ] = cols;
+        // Accept point types from older Markdown exports.
+        if (typ === 'Ort') typ = 'Place';
+        if (typ === 'Charakter') typ = 'Character';
         let meta = POINT_TYPES.find(t => t.name === typ) || POINT_TYPES[0];
         newPoints.push({
           ptype: meta.type,
@@ -1160,45 +1148,44 @@ function setStackVars(p){
 }
 </script>
 <script>const uiTranslations = {
-  "TOGGLE_MODE_1":     { "en": "Focus Mode",    "de": "Fokus-Modus" },
-  "CHAPTER_NUMBERING_2":{ "en": "Chapter Numbering", "de": "Kapitel-Nummerierung" },
-  "CHAPTER_3":         { "en": "Chapter",       "de": "Kapitel" },
-  "SHOW_NOTES_4":      { "en": "Show Notes",    "de": "Notizen anzeigen" },
-  "LINES_5":           { "en": "Lines",         "de": "Linien" },
-  "EDIT_BUTTONS_6":    { "en": "Edit-Buttons",  "de": "Edit-Buttons" },
-  "POINT_TYPES_FILTER_7":{ "en": "Point Types Filter", "de": "Punktarten Filter" },
-  "ROUTE_8":           { "en": "Route",         "de": "Route" },
-  "PLACE_9":           { "en": "Place",         "de": "Ort" },
-  "CHARACTER_10":      { "en": "Character",     "de": "Charakter" },
-  "EVENT_11":          { "en": "Event",         "de": "Event" },
-  "ITEM_12":           { "en": "Item",          "de": "Item" },
-  "_SHOW_DURATION_13": { "en": "⌛ Show Duration","de": "⌛ Dauer anzeigen" },
-  "ZOOM_14":           { "en": "Zoom",          "de": "Zoom" },
-  "OPACITY_15":        { "en": "Opacity",       "de": "Deckkraft" },
-  "_UNDO_16":          { "en": "↺ Undo",        "de": "↺ Rückgängig" },
-  "_REDO_17":          { "en": "↻ Redo",        "de": "↻ Wiederholen" },
-  "EXPORT_MD_18":      { "en": "Export MD",     "de": "Export MD" },
-  "IMPORT_MD_19":      { "en": "Import MD",     "de": "Import MD" },
-  "PNG_20":            { "en": "PNG",           "de": "PNG" },
-  "CLEAR_ALL_21":      { "en": "Clear All",     "de": "Alle löschen" },
-  "LANG_TOGGLE":       { "en": "DE",            "de": "EN" },
-  "CHOOSE_TYPE":       { "en": "Choose type:",  "de": "Typ wählen:" },
-  "CTX_CHAPTER_EDIT":  { "en": "Chapter Edit",  "de": "Kapitel bearbeiten" },
-  "CTX_NOTE_EDIT":     { "en": "Note Edit",     "de": "Notiz bearbeiten" },
-  "CTX_SHOW_NOTE":     { "en": "Show Note",     "de": "Notiz anzeigen" },
-  "CTX_HIDE_NOTE":     { "en": "Hide Note",     "de": "Notiz verbergen" },
-  "CTX_CHANGE_TYPE":   { "en": "Change Point Type","de": "Punkttyp ändern" },
-  "CTX_SET_DURATION":  { "en": "⌛ Set Duration","de": "⌛ Dauer setzen" },
-  "CTX_HELPER_ON":  { "en": "Skip number (helper point)", "de": "Nummer auslassen (Hilfspunkt)" },
-  "CTX_HELPER_OFF": { "en": "Show number",                 "de": "Nummer anzeigen" },
-  "CTX_DELETE":        { "en": "Delete",        "de": "Löschen" },
-  "TOGGLE_MODE_2":     { "en": "Story Mode",    "de": "Story-Modus" },
-  "FOCUS_MODE":        { "en": "Focus Mode",    "de": "Fokus-Modus" },
-  "STORY_MODE":        { "en": "Story Mode",    "de": "Story-Modus" }
+  "TOGGLE_MODE_1":     { "en": "Focus Mode" },
+  "CHAPTER_NUMBERING_2":{ "en": "Chapter Numbering" },
+  "CHAPTER_3":         { "en": "Chapter" },
+  "SHOW_NOTES_4":      { "en": "Show Notes" },
+  "LINES_5":           { "en": "Lines" },
+  "EDIT_BUTTONS_6":    { "en": "Edit-Buttons" },
+  "POINT_TYPES_FILTER_7":{ "en": "Point Types Filter" },
+  "ROUTE_8":           { "en": "Route" },
+  "PLACE_9":           { "en": "Place" },
+  "CHARACTER_10":      { "en": "Character" },
+  "EVENT_11":          { "en": "Event" },
+  "ITEM_12":           { "en": "Item" },
+  "_SHOW_DURATION_13": { "en": "⌛ Show Duration" },
+  "ZOOM_14":           { "en": "Zoom" },
+  "OPACITY_15":        { "en": "Opacity" },
+  "_UNDO_16":          { "en": "↺ Undo" },
+  "_REDO_17":          { "en": "↻ Redo" },
+  "EXPORT_MD_18":      { "en": "Export MD" },
+  "IMPORT_MD_19":      { "en": "Import MD" },
+  "PNG_20":            { "en": "PNG" },
+  "CLEAR_ALL_21":      { "en": "Clear All" },
+  "LANG_TOGGLE":       { "en": "DE" },
+  "CHOOSE_TYPE":       { "en": "Choose type:" },
+  "CTX_CHAPTER_EDIT":  { "en": "Chapter Edit" },
+  "CTX_NOTE_EDIT":     { "en": "Note Edit" },
+  "CTX_SHOW_NOTE":     { "en": "Show Note" },
+  "CTX_HIDE_NOTE":     { "en": "Hide Note" },
+  "CTX_CHANGE_TYPE":   { "en": "Change Point Type" },
+  "CTX_SET_DURATION":  { "en": "⌛ Set Duration" },
+  "CTX_HELPER_ON":  { "en": "Skip number (helper point)" },
+  "CTX_HELPER_OFF": { "en": "Show number" },
+  "CTX_DELETE":        { "en": "Delete" },
+  "TOGGLE_MODE_2":     { "en": "Story Mode" },
+  "FOCUS_MODE":        { "en": "Focus Mode" },
+  "STORY_MODE":        { "en": "Story Mode" }
 };
 
-let uiLocale = new URLSearchParams(location.search).get('lang') ||
-               (navigator.language.startsWith('de') ? 'de' : 'en');
+let uiLocale = 'en';
 
 function applyUI() {
   document.documentElement.lang = uiLocale;

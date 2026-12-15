@@ -202,7 +202,7 @@
         const extras = chapter.extras.map((extra) => `<li><span class="pill">${PM.escapeHtml(PM.I18n.pointLabel(locale, extra.type))}</span> <strong>${PM.escapeHtml(extra.label || PM.I18n.pointLabel(locale, extra.type))}</strong>${extra.note ? `<div class="note">${PM.escapeHtml(extra.note)}</div>` : ""}${extra.duration ? ` <span class="pill">${PM.escapeHtml(PM.formatDurationLabel(extra.duration))}</span>` : ""}</li>`).join("");
         return `<section class="card"><div class="step"><span class="num">${PM.escapeHtml(chapter.step)}</span><h2>${PM.escapeHtml(point.label || `${PM.I18n.t(locale, "chapter")} ${chapter.step}`)}</h2>${point.duration ? `<span class="pill">${PM.escapeHtml(PM.formatDurationLabel(point.duration))}</span>` : ""}</div>${point.note ? `<div class="note">${PM.escapeHtml(point.note)}</div>` : ""}${extras ? `<ul class="extras">${extras}</ul>` : ""}</section>`;
       }).join("");
-      return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="source-app" content="ArcAtlas"><meta name="source-version" content="${PM.APP_VERSION}"><title>PlotReader Export</title><style>${css}</style></head><body><main class="cards">${body}</main></body></html>`;
+      return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="source-app" content="ArcAtlas"><meta name="source-version" content="${PM.APP_VERSION}"><title>PlotReader Export</title><style>${css}</style></head><body><main class="cards">${body}</main></body></html>`;
     }
 
     function exportHtml() {

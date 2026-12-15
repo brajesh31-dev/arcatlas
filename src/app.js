@@ -903,7 +903,7 @@
       controls.printReaderPdf.textContent = `\uD83D\uDCC4 ${PM.I18n.t(locale, "printPdf")}`;
       controls.clearAll.textContent = `\uD83E\uDDF9 ${PM.I18n.t(locale, "clear")}`;
       controls.languagePrefLabel.textContent = `\uD83D\uDD20 ${PM.I18n.t(locale, "language")}`;
-      controls.langSelect.value = locale;
+      controls.langSelect.value = "en";
       controls.langSelect.setAttribute("aria-label", PM.I18n.t(locale, "language"));
       controls.themeToggle.textContent = `\uD83C\uDFA8 ${PM.I18n.t(locale, "theme")}`;
       controls.themePrev.setAttribute("aria-label", PM.I18n.t(locale, "themePrevious"));
@@ -1004,7 +1004,7 @@
     }
 
     function syncControls(state) {
-      document.documentElement.lang = state.settings.locale;
+      document.documentElement.lang = "en";
       document.documentElement.classList.toggle("focus-mode", state.settings.focusMode);
       document.documentElement.style.setProperty("--point-size", `${state.settings.pointSizePx}px`);
       document.documentElement.style.setProperty("--helper-point-size", `${state.settings.helperPointSizePx}px`);

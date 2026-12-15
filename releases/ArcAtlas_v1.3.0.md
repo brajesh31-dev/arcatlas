@@ -7,10 +7,10 @@ Feature release for onboarding, cleaner toolbar/menu structure, minimap clarity,
 - Cleaner Project and Options menus with direct PNG, HTML, and PDF export access from Project, plus wheel zoom, route settings, slider, tooltip, filter, language, and theme preferences in Options.
 - Main toolbar cleanup: global chapter numbering was removed, route numbering now lives in per-route settings, undo/redo are compact icon buttons, and menu collapse behaves consistently.
 - Minimap route overlays can be hidden locally, keeping complex maps readable.
-- Presentation Mode now has four selectable views, per-route progress, theme switching in the presentation settings, and German Sichtfeld labels.
-- Sichtfeld/guide reveal styling uses smoother edges and compact default settings for a stronger presentation look.
+- Presentation Mode now has four selectable views, per-route progress, theme switching in the presentation settings, and visibility labels.
+- visibility/guide reveal styling uses smoother edges and compact default settings for a stronger presentation look.
 - Route color confirmation, deep-theme button outlines, project-menu labels, and menu click-away behavior were refined.
-- Presentation PNG export now respects the active Sichtfeld, revealed route segments, and visible points instead of leaking hidden path sections.
+- Presentation PNG export now respects the active visibility, revealed route segments, and visible points instead of leaking hidden path sections.
 
 ## Screenshot
 ![ArcAtlas v1.3.0](v1.3.0.jpg)

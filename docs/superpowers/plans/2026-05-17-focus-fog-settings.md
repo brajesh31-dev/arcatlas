@@ -15,7 +15,7 @@
 - [x] Add model-level tests for fog settings normalization and preset behavior in `scripts/check.mjs`.
 - [x] Extend `src/presentation.js` with default Focus Fog settings, update helpers, and `PM.getPresentationFogSettings`.
 - [x] Add dock gear and popover markup in `index.template.html`.
-- [x] Add English/German labels in `src/i18n.js`.
+- [x] Add English labels in `src/i18n.js`.
 - [x] Add popover styles in `src/styles.css`.
 - [x] Wire popover controls in `src/app.js` / `src/presentation.js`.
 - [x] Draw focus fog in `src/renderer.js` and redraw on presentation changes.

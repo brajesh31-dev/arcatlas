@@ -37,7 +37,7 @@ Included:
   metadata.
 - Keyboard shortcuts for presentation flow.
 - Export and save behavior that does not permanently rewrite project data.
-- English and German labels.
+- English labels.
 
 Excluded:
 
@@ -49,7 +49,7 @@ Excluded:
 
 ## User Experience
 
-The main toolbar gets a clear entry button such as `Present` / `Präsentieren`.
+The main toolbar gets a clear entry button such as `Present`.
 Activating it switches the document into a presentation class:
 
 - The toolbar, info badge, edit buttons, midpoints, and menus are hidden.

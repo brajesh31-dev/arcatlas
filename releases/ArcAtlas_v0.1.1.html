@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Interaktive Weltkarte – Editor v2 Debug</title>
+<title>Interactive World Map – Editor v2 Debug</title>
 <style>
  body{margin:0;background:#333;font-family:sans-serif;overflow:hidden}
  #canvas{position:absolute;top:0;left:0;touch-action:none;z-index:0;background:#111;cursor:grab}
@@ -22,14 +22,14 @@
 <body>
 <div id="ui">
  <input type="file" id="imgInp" accept="image/*"><br>
- <label><input type="checkbox" id="chkLines" checked> Linien</label>
+ <label><input type="checkbox" id="chkLines" checked> Lines</label>
  <label><input type="checkbox" id="chkLabels" checked> Labels</label>
  <label><input type="checkbox" id="chkEdit" checked> Edit‑Buttons</label><br>
  Zoom <input type="range" id="zoom" min="1" max="5" step="0.01" value="1"><br>
  Deckkraft <input type="range" id="opacity" min="0.1" max="1" step="0.01" value="1"><br>
  <button id="undo">↺ Undo</button><button id="redo">↻ Redo</button>
  <button id="exportMd">Export MD</button><button id="importMd">Import MD</button>
- <button id="exportImg">PNG</button><button id="clearAll">Alle löschen</button>
+ <button id="exportImg">PNG</button><button id="clearAll">Clear all</button>
 </div>
 <canvas id="canvas"></canvas>
 <script>
@@ -112,7 +112,7 @@ document.getElementById('chkLabels').onchange=e=>{showLabels=e.target.checked;up
 document.getElementById('chkEdit').onchange=e=>{showEdit=e.target.checked;updateVis()};
 document.getElementById('undo').onclick=()=>{if(undoStack.length){redoStack.push(JSON.stringify(points.map(stripElm)));restore(JSON.parse(undoStack.pop()))}};
 document.getElementById('redo').onclick=()=>{if(redoStack.length){undoStack.push(JSON.stringify(points.map(stripElm)));restore(JSON.parse(redoStack.pop()))}};
-document.getElementById('clearAll').onclick=()=>{if(confirm('Alle Punkte löschen?')){push();clearDOM();points.length=0;draw()}};
+document.getElementById('clearAll').onclick=()=>{if(confirm('Delete all points?')){push();clearDOM();points.length=0;draw()}};
 // map pan
 cvs.onpointerdown=e=>{
     if(!imgLoaded)return;
@@ -135,12 +135,12 @@ function showMenu(x,y,p){
     menu.className='menu';
     menu.style.left=x+'px';
     menu.style.top=y+'px';
-    menu.innerHTML=`<button id=n>Nummer</button><button id=l>Label</button><button id=t>Notiz</button><button id=d>Löschen</button>`;
+    menu.innerHTML=`<button id=n>Number</button><button id=l>Label</button><button id=t>Note</button><button id=d>Delete</button>`;
     document.body.appendChild(menu);
-    menu.querySelector('#n').onclick=()=>{const v=prompt('Nr',p.num);if(v){push();p.num=parseInt(v);p.txt.textContent=p.num;draw()}menu.remove()};
+    menu.querySelector('#n').onclick=()=>{const v=prompt('Number',p.num);if(v){push();p.num=parseInt(v);p.txt.textContent=p.num;draw()}menu.remove()};
     menu.querySelector('#l').onclick=()=>{const v=prompt('Label',p.label);push();p.label=v||'';p.lbl.textContent=p.label;updateVis();menu.remove()};
-    menu.querySelector('#t').onclick=()=>{const v=prompt('Notiz',p.note);push();p.note=v||'';menu.remove()};
-    menu.querySelector('#d').onclick=()=>{if(confirm('Punkt löschen?')){push();p.el.remove();points.splice(points.indexOf(p),1);draw()}menu.remove()};
+    menu.querySelector('#t').onclick=()=>{const v=prompt('Note',p.note);push();p.note=v||'';menu.remove()};
+    menu.querySelector('#d').onclick=()=>{if(confirm('Delete point?')){push();p.el.remove();points.splice(points.indexOf(p),1);draw()}menu.remove()};
 }
 document.body.addEventListener('mousedown',e=>{
   if(menu && !menu.contains(e.target)) menu.remove();
@@ -209,7 +209,7 @@ document.getElementById('exportImg').onclick = () => {
         ctx.lineWidth = 2;
         ctx.strokeStyle = "rgba(0,0,0,0.9)";
         ctx.stroke();
-        // Nummer
+        // Number
         ctx.fillStyle = "#000";
         ctx.font = "bold 16px sans-serif";
         ctx.textAlign = "center";

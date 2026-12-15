@@ -2,8 +2,6 @@
 
 ArcAtlas is a lightweight browser tool for planning story routes, locations, characters, events, items, notes, and reading flow directly on a map. It runs as a standalone HTML app and can be used locally or via GitHub Pages.
 
-Deutsch weiter unten.
-
 Live version: https://brajesh31-dev.github.io/arcatlas/
 
 ## Screenshots
@@ -12,7 +10,7 @@ Click any screenshot to open it full size. Zum Vergroessern anklicken.
 
 <p align="center">
   <a href="assets/screenshots/v1.3.0-01-presentation-sichtfeld-panel.jpg">
-    <img src="assets/screenshots/v1.3.0-01-presentation-sichtfeld-panel.jpg" alt="ArcAtlas v1.3.0 presentation mode with Sichtfeld controls, route progress, and compact dock" width="900">
+    <img src="assets/screenshots/v1.3.0-01-presentation-sichtfeld-panel.jpg" alt="ArcAtlas v1.3.0 presentation mode with visibility controls, route progress, and compact dock" width="900">
   </a>
 </p>
 
@@ -20,7 +18,7 @@ Click any screenshot to open it full size. Zum Vergroessern anklicken.
   <tr>
     <td width="33%" valign="top">
       <a href="assets/screenshots/v1.3.0-02-presentation-route-progress.jpg">
-        <img src="assets/screenshots/v1.3.0-02-presentation-route-progress.jpg" alt="Presentation route progress with guide-style Sichtfeld and independent faction progress">
+        <img src="assets/screenshots/v1.3.0-02-presentation-route-progress.jpg" alt="Presentation route progress with guide-style visibility and independent faction progress">
       </a>
     </td>
     <td width="33%" valign="top">
@@ -70,9 +68,7 @@ Click any screenshot to open it full size. Zum Vergroessern anklicken.
   </tr>
 </table>
 
-Presentation Mode can reveal multiple visible routes step by step. Each route keeps its own progress, nearby context points can appear along the revealed path, and Sichtfeld keeps unexplored areas readable but visually pushed back.
-## English
-
+Presentation Mode can reveal multiple visible routes step by step. Each route keeps its own progress, nearby context points can appear along the revealed path, and the visibility overlay keeps unexplored areas readable but visually pushed back.
 ### What is ArcAtlas?
 
 ArcAtlas helps writers, gamemasters, worldbuilders, teachers, and map-heavy planners turn a map image into a structured story path. Add route points, helper points, context points, notes, locations, labels, and durations, then review the path in a Reader view.
@@ -87,9 +83,9 @@ ArcAtlas helps writers, gamemasters, worldbuilders, teachers, and map-heavy plan
 - Toggle filters, labels, locations, notes, duration, edit buttons, route settings, and focus mode.
 - Keep multi-route controls collapsed until you need to manage alternate paths.
 - Tune point size, helper point size, map opacity, font size, and menu opacity without leaving the main toolbar.
-- Present visible routes step by step with independent route progress, four compact view modes, keyboard navigation, and configurable Sichtfeld reveal.
+- Present visible routes step by step with independent route progress, four compact view modes, keyboard navigation, and configurable visibility reveal.
 - Undo/redo point and editing changes.
-- Switch themes and language between English and German.
+- Switch themes in Options.
 - Save/load projects as versioned `.plotmap.json` files.
 - Export the current view as PNG.
 - Run from the generated standalone `index.html` without runtime CDN dependencies.
@@ -135,73 +131,6 @@ Release notes, asset order, tagging, branch cleanup, and GitHub Pages checks are
 ### License
 
 Indie devs and small studios may use and adapt this freely. Commercial use by larger companies (10+ employees) requires permission. See [LICENSE.md](LICENSE.md).
-
-## Deutsch
-
-### Was ist ArcAtlas?
-
-ArcAtlas hilft Autorinnen und Autoren, Spielleitungen, Worldbuildern, Lehrenden und allen mit kartenbasierten Projekten, einen Handlungsweg direkt auf einer Karte zu strukturieren. Du setzt Routenpunkte, Hilfspunkte, Kontextpunkte, Notizen, Handlungsorte, Labels und Dauerangaben und kannst die Route im Reader linear prüfen.
-
-### Funktionen
-
-- Beliebige Karte oder Bilddatei als Hintergrund laden.
-- Routen-, Orts-, Charakter-, Ereignis- und Item-Punkte setzen.
-- Eine oder mehrere Routenlinien mit einstellbarer Farbe, Stärke, Strich-Art, Nummerierung, Sichtbarkeit und Pfeilen zeichnen.
-- Hilfspunkte nutzen, um Linien zu formen oder Abzweigungen ohne Nummerierung zu bauen.
-- Labels, Handlungsorte, Notizen, Dauer, Hilfspunkt-Status, Typ und Löschen über das Punktmenü bearbeiten.
-- Filter, Labels, Handlungsorte, Notizen, Dauer, Edit-Buttons, Pfad-Einstellungen und Fokus-Modus umschalten.
-- Multi-Routen-Steuerung eingeklappt lassen, bis alternative Pfade verwaltet werden sollen.
-- Punktgröße, Hilfspunktgröße, Karten-Deckkraft, Schriftgröße und Menüdeckkraft direkt im Hauptmenü einstellen.
-- Sichtbare Routen im Präsentationsmodus mit eigenem Fortschritt je Pfad zeigen, inklusive vier kompakter Ansichtsmodi, Tastatursteuerung und konfigurierbarem Sichtfeld.
-- Undo/Redo für Punkt- und Bearbeitungsschritte.
-- Themes und Sprache live zwischen Deutsch und Englisch wechseln.
-- Projekte als versionierte `.plotmap.json` Dateien speichern/laden.
-- Aktuelle Ansicht als PNG exportieren.
-- Aus der generierten Standalone-`index.html` ohne Runtime-CDN-Abhängigkeiten laufen lassen.
-- Reader-Modal für lineare Routenansicht, Bearbeitung, Sprung zur Karte, HTML-Export und PDF-Druck nutzen.
-
-### Projektformat
-
-Das kanonische App-Format ist `.plotmap.json`. Es speichert Kartenbild, Einstellungen und alle Punkte round-trip-sicher:
-
-```json
-{
-  "schemaVersion": 1,
-  "appVersion": "1.3.0",
-  "map": {},
-  "settings": {},
-  "routes": [],
-  "points": []
-}
-```
-
-Legacy-Markdown/alte JSON-Importe sind absichtlich nicht mehr Teil der Haupt-App. Alte Projekte können später mit einem separaten Converter übertragen werden.
-
-### Nutzung
-
-1. `index.html` oder die GitHub-Pages-Version öffnen.
-2. Karte laden.
-3. Mit Doppelklick Punkte setzen.
-4. Punkte über das Punktmenü `(=)` bearbeiten.
-5. Arbeit als `.plotmap.json` speichern.
-6. Bei Bedarf PNG oder Reader HTML/PDF exportieren.
-
-Der Präsentationsmodus kann mehrere sichtbare Routen Schritt für Schritt freilegen. Jeder Pfad behält eigenen Fortschritt, nahe Kontextpunkte können entlang des aufgedeckten Bereichs erscheinen, und Sichtfeld hält unerforschte Bereiche lesbar, aber visuell zurückgenommen.
-
-### Entwicklung
-
-```powershell
-npm.cmd run build
-npm.cmd test
-npm.cmd run smoke
-```
-
-Der Quellcode liegt in `src/`; `scripts/build.mjs` erzeugt die Standalone-Datei `index.html`.
-Release-Notizen, Asset-Reihenfolge, Tagging, Branch-Cleanup und GitHub-Pages-Checks stehen in [docs/release-runbook.md](docs/release-runbook.md).
-
-### Lizenz
-
-Indie-Entwickler, Studierende und kleine Studios dürfen ArcAtlas frei verwenden und anpassen. Kommerzielle Nutzung durch Unternehmen mit mehr als 10 Mitarbeitern nur mit Genehmigung. Siehe [LICENSE.md](LICENSE.md).
 
 ---
 

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Interaktive Weltkarte – Editor v3 Kapitelmodus</title>
+<title>Interactive World Map – Editor v3 Chapter mode</title>
 <style>
  body{margin:0;background:#333;font-family:sans-serif;overflow:hidden}
  #canvas{position:absolute;top:0;left:0;touch-action:none;z-index:0;background:#111;cursor:grab}
@@ -26,30 +26,30 @@
 <body>
 <div id="ui">
  <input type="file" id="imgInp" accept="image/*"><br>
- <label><input type="checkbox" id="kapitelMode"> Kapitel-Nummerierung</label>
+ <label><input type="checkbox" id="kapitelMode"> Chapter numbering</label>
  <span id="kapitelHinweis"></span><br>
- <label><input type="checkbox" id="chkLabels" checked> Kapitel</label>
- <label><input type="checkbox" id="chkNotes" checked> Notizen anzeigen</label>
- <label><input type="checkbox" id="chkLines" checked> Linien</label>
+ <label><input type="checkbox" id="chkLabels" checked> Chapter</label>
+ <label><input type="checkbox" id="chkNotes" checked> Show notes</label>
+ <label><input type="checkbox" id="chkLines" checked> Lines</label>
  <label><input type="checkbox" id="chkEdit" checked> Edit‑Buttons</label><br>
  <!-- Punktarten Filter -->
  <label><input type="checkbox" id="filterRoute" checked> Route</label>
- <label><input type="checkbox" id="filterOrt" checked> Ort</label>
- <label><input type="checkbox" id="filterChar" checked> Charakter</label>
+ <label><input type="checkbox" id="filterOrt" checked> Place</label>
+ <label><input type="checkbox" id="filterChar" checked> Character</label>
  <label><input type="checkbox" id="filterEvent" checked> Event</label>
  <label><input type="checkbox" id="filterItem" checked> Item</label><br>
  Zoom <input type="range" id="zoom" min="1" max="5" step="0.01" value="1"><br>
  Deckkraft <input type="range" id="opacity" min="0.1" max="1" step="0.01" value="1"><br>
  <button id="undo">↺ Undo</button><button id="redo">↻ Redo</button>
  <button id="exportMd">Export MD</button><button id="importMd">Import MD</button>
- <button id="exportImg">PNG</button><button id="clearAll">Alle löschen</button>
+ <button id="exportImg">PNG</button><button id="clearAll">Clear all</button>
 </div>
 <canvas id="canvas"></canvas>
 <script>
 const POINT_TYPES = [
-  {type: 'route', icon: '', name: 'Routen-Punkt', label: 'Kapitel', filter: 'filterRoute'},
-  {type: 'ort', icon: '📍', name: 'Ort', label: 'Ort', filter: 'filterOrt'},
-  {type: 'char', icon: '👤', name: 'Charakter', label: 'Charakter', filter: 'filterChar'},
+  {type: 'route', icon: '', name: 'Route point', label: 'Chapter', filter: 'filterRoute'},
+  {type: 'ort', icon: '📍', name: 'Place', label: 'Place', filter: 'filterOrt'},
+  {type: 'char', icon: '👤', name: 'Character', label: 'Character', filter: 'filterChar'},
   {type: 'event', icon: '★', name: 'Event', label: 'Event', filter: 'filterEvent'},
   {type: 'item', icon: '🔑', name: 'Item', label: 'Item', filter: 'filterItem'}
 ];
@@ -109,7 +109,7 @@ function draw(){
     else midEls.forEach(m=>m.style.display='none');
 }
 
-// --- Linien zeichnen ---
+// --- Lines zeichnen ---
 function drawLines(){
     midEls.forEach(m=>m.remove());midEls.length=0;
     // Nur Route-Punkte, die sichtbar sind
@@ -180,7 +180,7 @@ function createPoint(d,fromLoad=false){
 }
 function pos(el,nx,ny){const r=imgRect();el.style.left=r.x+nx*r.w+'px';el.style.top=r.y+ny*r.h+'px'}
 
-// Notiz Position: etwas mehr Abstand!
+// Note Position: etwas mehr Abstand!
 function posNote(p) {
     const r=imgRect();
     p.noteEl.style.left = r.x+p.x*r.w+'px';
@@ -234,7 +234,7 @@ function updateNumbers() {
         p.txt.textContent = "";
       }
     } );
-    document.getElementById('kapitelHinweis').textContent = kapitelMode ? `Kapitelmodus aktiv (Start: ${kapitelStartNum})` : "";
+    document.getElementById('kapitelHinweis').textContent = kapitelMode ? `Chapter mode active (Start: ${kapitelStartNum})` : "";
 }
 
 function updateDOM() {
@@ -259,11 +259,11 @@ document.getElementById('chkNotes').onchange = e => { showNotes = e.target.check
 document.getElementById('chkEdit').onchange = e => { showEdit = e.target.checked; updateVis(); };
 document.getElementById('undo').onclick = () => { if(undoStack.length){ redoStack.push(JSON.stringify(points.map(stripElm))); restore(JSON.parse(undoStack.pop())); }};
 document.getElementById('redo').onclick = () => { if(redoStack.length){ undoStack.push(JSON.stringify(points.map(stripElm))); restore(JSON.parse(redoStack.pop())); }};
-document.getElementById('clearAll').onclick = () => { if(confirm('Alle Punkte löschen?')){ push(); clearDOM(); points.length=0; draw(); updateNumbers(); }};
+document.getElementById('clearAll').onclick = () => { if(confirm('Delete all points?')){ push(); clearDOM(); points.length=0; draw(); updateNumbers(); }};
 document.getElementById('kapitelMode').onchange = e => {
    kapitelMode = e.target.checked;
    if (kapitelMode) {
-       let neu = prompt("Ab welcher Kapitelnummer starten?", kapitelStartNum);
+       let neu = prompt("Starting chapter number?", kapitelStartNum);
        if (!neu || isNaN(parseInt(neu))) neu = kapitelStartNum;
        kapitelStartNum = parseInt(neu);
    }
@@ -298,7 +298,7 @@ function showTypeSelect(x, y, cb) {
     menu.className = 'menu';
     menu.style.left = x+'px';
     menu.style.top = y+'px';
-    menu.innerHTML = '<b>Art wählen:</b>';
+    menu.innerHTML = '<b>Choose type:</b>';
     POINT_TYPES.forEach(t=>{
       let btn = document.createElement('button');
       btn.innerHTML = (t.icon?`<span class="icon">${t.icon}</span>`:"") + t.name;
@@ -320,11 +320,11 @@ function showMenu(x,y,p){
     // Meta für aktuellen Typ
     const meta = getTypeMeta(p.ptype||'route');
     menu.innerHTML = `
-      <button id="e">${meta.label} bearbeiten</button>
-      <button id="n">Notiz bearbeiten</button>
-      <button id="v">Notiz anzeigen</button>
-      <button id="typ">Punktart ändern</button>
-      <button id="d">Löschen</button>
+      <button id="e">${meta.label} (edit)</button>
+      <button id="n">Edit note</button>
+      <button id="v">Show note</button>
+      <button id="typ">Change point type</button>
+      <button id="d">Delete</button>
     `;
     document.body.appendChild(menu);
 
@@ -334,7 +334,7 @@ function showMenu(x,y,p){
         menu.remove();
     };
     menu.querySelector('#n').onclick = ()=>{
-        const v = prompt('Notiz',p.note);
+        const v = prompt('Note',p.note);
         if(v!==null){ push(); p.note=v||''; }
         menu.remove();
     };
@@ -365,7 +365,7 @@ function showMenu(x,y,p){
         document.body.appendChild(mm);
     };
     menu.querySelector('#d').onclick = ()=>{
-        if(confirm('Punkt löschen?')){ push(); p.el.remove(); if(p.noteEl) p.noteEl.remove(); points.splice(points.indexOf(p),1); updateNumbers(); draw(); }
+        if(confirm('Delete point?')){ push(); p.el.remove(); if(p.noteEl) p.noteEl.remove(); points.splice(points.indexOf(p),1); updateNumbers(); draw(); }
         menu.remove();
     };
 }
@@ -375,7 +375,7 @@ document.body.addEventListener('mousedown',e=>{ if(menu && !menu.contains(e.targ
 
 // Exportiere Punkte als Markdown-Tabelle
 document.getElementById('exportMd').onclick = () => {
-    let md = `| Typ | Label | Notiz | X | Y |\n|---|---|---|---|---|\n`;
+    let md = `| Type | Label | Note | X | Y |\n|---|---|---|---|---|\n`;
     points.forEach(p => {
         md += `| ${getTypeMeta(p.ptype||'route').name} | ${p.label?.replace(/\|/g,'/')} | ${p.note?.replace(/\|/g,'/')} | ${(p.x||0).toFixed(4)} | ${(p.y||0).toFixed(4)} |\n`;
     });
@@ -402,7 +402,10 @@ document.getElementById('importMd').onclick = () => {
                 let cols = lines[i].split('|').map(x=>x.trim());
                 if(cols.length<6) continue;
                 let [typ, label, note, x, y] = [cols[1],cols[2],cols[3],cols[4],cols[5]];
-                let meta = POINT_TYPES.find(t=>t.name===typ) || POINT_TYPES[0];
+                // Accept point types from older Markdown exports.
+                if (typ === 'Ort') typ = 'Place';
+                if (typ === 'Charakter') typ = 'Character';
+                let meta = POINT_TYPES.find(t => t.name === typ) || POINT_TYPES[0];
                 newPoints.push({ptype:meta.type, label, note, x:parseFloat(x), y:parseFloat(y)});
             }
             if (newPoints.length) {
@@ -423,7 +426,7 @@ document.getElementById('exportImg').onclick = () => {
 
     const r = imgRect();
     ctx.save();
-    // Linien (nur Routepunkte & falls aktiviert)
+    // Lines (nur Routepunkte & falls aktiviert)
     if (showLines) {
         const routePts = points.filter(p => (p.ptype||'route') === 'route' && isVisibleType('route'));
         if(routePts.length>1){
@@ -451,7 +454,7 @@ document.getElementById('exportImg').onclick = () => {
         ctx.strokeStyle = "rgba(0,0,0,0.95)";
         ctx.stroke();
 
-        // Icon oder Nummer:
+        // Icon oder Number:
         ctx.fillStyle = "#000";
         ctx.font = "bold 16px sans-serif";
         ctx.textAlign = "center";
@@ -476,7 +479,7 @@ document.getElementById('exportImg').onclick = () => {
             ctx.fillText(text, px, py + 27);
         }
 
-        // Notiz darunter, falls aktiviert & vorhanden
+        // Note darunter, falls aktiviert & vorhanden
         if (showNotes && p.note) {
             ctx.font = "12px sans-serif";
             const note = p.note;

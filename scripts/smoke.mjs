@@ -701,8 +701,8 @@ async function toggleControls(page) {
   await page.waitForFunction((theme) => document.documentElement.dataset.theme !== theme, nextTheme, { timeout: 5000 });
   await page.locator("#langSelect").selectOption("en");
   await page.waitForFunction(() => PM.store.getLiveState().settings.locale === "en" && document.documentElement.lang === "en", null, { timeout: 5000 });
-  await page.locator("#langSelect").selectOption("de");
-  await page.waitForFunction(() => PM.store.getLiveState().settings.locale === "de" && document.documentElement.lang === "de", null, { timeout: 5000 });
+  await page.evaluate(() => PM.store.setSettings({ locale: "de" }));
+  await page.waitForFunction(() => PM.store.getLiveState().settings.locale === "de" && document.documentElement.lang === "en" && document.querySelector("#langSelect").value === "en" && document.querySelector("#helpButton").textContent.includes("Help"), null, { timeout: 5000 });
   await page.locator("#langSelect").selectOption("en");
   await page.waitForFunction(() => PM.store.getLiveState().settings.locale === "en" && document.documentElement.lang === "en", null, { timeout: 5000 });
   await page.evaluate(() => {

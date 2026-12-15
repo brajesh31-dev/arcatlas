@@ -1315,7 +1315,7 @@ button, input, textarea, select {
         <button id="presentationButton" class="btn" type="button">Present</button>
         <label class="btn toggle-button"><input id="focusMode" type="checkbox"><span>Focus</span></label>
         <button id="helpButton" class="btn" type="button">Help</button>
-        <button id="langToggle" class="btn small" type="button">DE</button>
+        <button id="langToggle" hidden disabled style="display:none" class="btn small" type="button">EN</button>
         <button id="themeToggle" class="btn icon" type="button" title="Theme">&#127912;</button>
       </div>
     </header>
@@ -1630,102 +1630,10 @@ button, input, textarea, select {
       exportFailed: "Export failed.",
       popupBlocked: "Please allow pop-ups for PDF export.",
       helpHtml: "<p><strong>Welcome!</strong> Quick start:</p><ol><li><strong>Load image</strong> (top left)</li><li><strong>Double-click</strong> on the map to add a point</li><li>Use the point <strong>context menu</strong> via (=)</li></ol><h3>Editing</h3><ul><li><strong>Point type:</strong> Route/Place/Character/Event/Item</li><li><strong>Skip number</strong> (helper point)</li><li><strong>Set duration</strong> (hourglass)</li><li><strong>Lines</strong> connect the route</li></ul><h3>Filters & Display</h3><ul><li><strong>Focus Mode:</strong> hides non-route points</li><li><strong>Show Notes, Chapters, Chapter numbering</strong></li><li><strong>Zoom/Opacity/Font size</strong> via sliders</li></ul><h3>Project / Export</h3><ul><li><strong>Save project</strong> writes a versioned .plotmap.json file</li><li><strong>Load project</strong> opens a .plotmap.json file</li><li><strong>Reader</strong> provides HTML/PDF reading views</li><li><strong>PNG</strong> renders the current view</li></ul><h3>Keyboard</h3><ul><li><kbd>Ctrl</kbd> + <kbd>Scroll</kbd>: page zoom</li><li><kbd>T</kbd>: cycle theme</li><li><kbd>Esc</kbd>: close modals / skip splash</li></ul><h3>Tips</h3><ul><li>Zoom in for precise placement before double-click</li><li>Use helper points for branching or line shaping</li><li>Save your .plotmap.json project regularly</li></ul><p>Video tutorial coming soon ✨</p>"
-    },
-    de: {
-      noProject: "Kein Projekt geladen",
-      loadMap: "Laden",
-      saveProject: "Projekt speichern",
-      loadProject: "Projekt laden",
-      route: "Route",
-      place: "Ort",
-      char: "Charakter",
-      event: "Ereignis",
-      item: "Item",
-      pointTypesFilter: "Punktarten Filter",
-      visibility: "Sichtbarkeit:",
-      lines: "Linien",
-      labels: "Labels",
-      labelsToggle: "Kapitel",
-      location: "Handlungsorte",
-      notes: "Notizen",
-      notesToggle: "Notizen",
-      duration: "Dauer",
-      durationToggle: "Dauer anzeigen",
-      edit: "Bearbeiten",
-      editToggle: "Edit-Buttons",
-      zoom: "Zoom",
-      opacity: "Deckkraft",
-      line: "Linie",
-      width: "Stärke",
-      font: "Schrift",
-      focus: "Fokus-Modus",
-      chapterStart: "Kapitel-Nummerierung",
-      undo: "Rückgängig",
-      redo: "Wiederholen",
-      reader: "Reader",
-      present: "Präsentieren",
-      presentation: "Präsentation",
-      presentationPrevious: "Vorheriger Schritt",
-      presentationNext: "Nächster Schritt",
-      presentationShowAll: "Alles",
-      presentationReset: "Reset",
-      presentationExit: "Ende",
-      presentationEmpty: "Keine Route",
-      presentationFog: "Fog",
-      presentationFogSettings: "Fog-Einstellungen",
-      presentationFogMode: "Modus",
-      presentationFogOff: "Aus",
-      presentationFogFocus: "Fokus",
-      presentationFogAll: "Ganze Route",
-      presentationFogOutside: "Umgebung sichtbar",
-      presentationFogCurrent: "Aktueller Radius",
-      presentationFogTrail: "Pfadbreite",
-      presentationFogSoftness: "Kantenweichheit",
-      presentationFogMemory: "Alten Pfad schwächer",
-      png: "PNG",
-      clear: "Leeren",
-      help: "Anleitung",
-      helpTitle: "Tutorial",
-      close: "Schließen",
-      empty: "Lade eine Karte, um zu beginnen.",
-      emptyStep1: "1) Bild laden",
-      emptyStep2: "2) Doppelklick fügt einen Punkt hinzu",
-      emptyStep3: "3) Bearbeiten über Punkt-Menü (=)",
-      clearConfirm: "Alle Punkte löschen?",
-      deleteConfirm: "Punkt löschen?",
-      editLabel: "Label bearbeiten",
-      editChapter: "Kapitel bearbeiten",
-      value: "Wert",
-      setLocation: "Handlungsort setzen",
-      showLocation: "Ort anzeigen",
-      hideLocation: "Ort ausblenden",
-      editNote: "Notiz bearbeiten",
-      showNote: "Notiz anzeigen",
-      hideNote: "Notiz ausblenden",
-      setDuration: "Dauer setzen",
-      changeType: "Punkttyp ändern",
-      helperOn: "Nummer auslassen (Hilfspunkt)",
-      helperOff: "Nummer verwenden",
-      deletePoint: "Löschen",
-      chooseType: "Punkttyp wählen",
-      projectSavedName: "ArcAtlas Projekt",
-      readerHint: "Lineare Ansicht der Route. Kontextpunkte werden dem nächsten nummerierten Routenpunkt zugeordnet.",
-      contextPoints: "Kontextpunkte",
-      saveHtml: "HTML",
-      printPdf: "PDF",
-      save: "Speichern",
-      cancel: "Abbrechen",
-      jump: "Zur Karte",
-      chapter: "Kapitel",
-      untitled: "Ohne Titel",
-      noRoute: "Noch keine nummerierten Routenpunkte.",
-      invalidProject: "Das ist kein cleanes ArcAtlas .plotmap.json Projekt.",
-      loadFailed: "Datei konnte nicht geladen werden.",
-      exportFailed: "Export fehlgeschlagen.",
-      popupBlocked: "Bitte Pop-ups für PDF-Export erlauben.",
-      helpHtml: "<p><strong>Willkommen!</strong> Schnellstart:</p><ol><li><strong>Bild laden</strong> (oben links)</li><li><strong>Doppelklick</strong> auf die Karte fügt einen Punkt hinzu</li><li>Punkt-<strong>Kontextmenü</strong> über (=) nutzen</li></ol><h3>Bearbeiten</h3><ul><li><strong>Punkttyp:</strong> Route/Ort/Charakter/Ereignis/Item</li><li><strong>Nummer auslassen</strong> (Hilfspunkt)</li><li><strong>Dauer setzen</strong> (Sanduhr)</li><li><strong>Linien</strong> verbinden die Route</li></ul><h3>Filter & Darstellung</h3><ul><li><strong>Fokus-Modus:</strong> blendet Nicht-Routenpunkte aus</li><li><strong>Notizen, Kapitel, Kapitel-Nummerierung</strong> anzeigen</li><li><strong>Zoom/Deckkraft/Schriftgröße</strong> per Regler</li></ul><h3>Projekt / Export</h3><ul><li><strong>Projekt speichern</strong> schreibt eine versionierte .plotmap.json Datei</li><li><strong>Projekt laden</strong> öffnet eine .plotmap.json Datei</li><li><strong>Reader</strong> erzeugt HTML/PDF-Leseansichten</li><li><strong>PNG</strong> rendert die aktuelle Ansicht</li></ul><h3>Tastatur</h3><ul><li><kbd>Ctrl</kbd> + <kbd>Scroll</kbd>: Seitenzoom</li><li><kbd>T</kbd>: Theme wechseln</li><li><kbd>Esc</kbd>: Modals schließen / Splash überspringen</li></ul><h3>Tipps</h3><ul><li>Vor dem Doppelklick für präzise Platzierung hineinzoomen</li><li>Hilfspunkte für Abzweigungen oder Linienform nutzen</li><li>Dein .plotmap.json Projekt regelmäßig speichern</li></ul><p>Video-Tutorial kommt noch ✨</p>"
     }
   };
+  // Preserve saved locale codes while displaying English.
+  dictionaries.de = dictionaries.en;
 
   function normalizeLocale(value) {
     return String(value || "").toLowerCase().startsWith("de") ? "de" : "en";
@@ -3342,7 +3250,7 @@ button, input, textarea, select {
         const extras = chapter.extras.map((extra) => `<li><span class="pill">${PM.escapeHtml(PM.I18n.pointLabel(locale, extra.type))}</span> <strong>${PM.escapeHtml(extra.label || PM.I18n.pointLabel(locale, extra.type))}</strong>${extra.note ? `<div class="note">${PM.escapeHtml(extra.note)}</div>` : ""}${extra.duration ? ` <span class="pill">${PM.escapeHtml(extra.duration)}</span>` : ""}</li>`).join("");
         return `<section class="card"><div class="step"><span class="num">${PM.escapeHtml(chapter.step)}</span><h2>${PM.escapeHtml(point.label || `${PM.I18n.t(locale, "chapter")} ${chapter.step}`)}</h2>${point.duration ? `<span class="pill">${PM.escapeHtml(point.duration)}</span>` : ""}</div>${point.note ? `<div class="note">${PM.escapeHtml(point.note)}</div>` : ""}${extras ? `<ul class="extras">${extras}</ul>` : ""}</section>`;
       }).join("");
-      return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="source-app" content="ArcAtlas"><meta name="source-version" content="${PM.APP_VERSION}"><title>PlotReader Export</title><style>${css}</style></head><body><main class="cards">${body}</main></body></html>`;
+      return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="source-app" content="ArcAtlas"><meta name="source-version" content="${PM.APP_VERSION}"><title>PlotReader Export</title><style>${css}</style></head><body><main class="cards">${body}</main></body></html>`;
     }
 
     function exportHtml() {
@@ -3593,7 +3501,7 @@ button, input, textarea, select {
       controls.presentationExit.textContent = PM.I18n.t(locale, "presentationExit");
       controls.exportPng.textContent = PM.I18n.t(locale, "png");
       controls.clearAll.textContent = PM.I18n.t(locale, "clear");
-      controls.langToggle.textContent = locale === "en" ? "DE" : "EN";
+      controls.langToggle.textContent = "EN";
       controls.themeToggle.textContent = "\uD83C\uDFA8";
       const labelMap = {
         "filter-route": "route",
@@ -3636,7 +3544,7 @@ button, input, textarea, select {
     }
 
     function syncControls(state) {
-      document.documentElement.lang = state.settings.locale;
+      document.documentElement.lang = "en";
       document.documentElement.classList.toggle("focus-mode", state.settings.focusMode);
       PM.Theme.applyTheme(state.settings.theme);
       controls.emptyHint.hidden = Boolean(state.map.dataUrl);

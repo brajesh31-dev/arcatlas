@@ -65,7 +65,7 @@
     return {
       ...PM.DEFAULT_ROUTE,
       id: PM.DEFAULT_ROUTE_ID,
-      name: settings.locale === "de" ? "Route" : "Route",
+      name: "Route",
       color: settings.routeColor,
       width: settings.routeWidth,
       startNumber: settings.chapterMode ? settings.chapterStart : 1

@@ -18,7 +18,7 @@
 - Modify `index.template.html`: add the Presentation button and dock host.
 - Modify `src/app.js`: create the controller, include controls, sync labels, and enter/exit behavior.
 - Modify `src/point-ui.js`: filter points, route lines, midpoints, and edit affordances while presenting.
-- Modify `src/i18n.js`: add English and German labels for the new controls.
+- Modify `src/i18n.js`: add English labels for the new controls.
 - Modify `src/styles.css`: add presentation-mode page class and dock styling.
 
 ## Task 1: Pure Reveal Helpers
@@ -172,7 +172,7 @@ requireHtml("presentationShowAll", "Presentation show-all control");
 requireHtml("presentationReset", "Presentation reset control");
 requireHtml("presentationExit", "Presentation exit control");
 requireHtml("present", "Presentation i18n key");
-requireHtml("presentieren", "German presentation label");
+
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -217,18 +217,6 @@ presentationExit: "Exit",
 presentationEmpty: "No route",
 ```
 
-German:
-
-```js
-present: "Präsentieren",
-presentation: "Präsentation",
-presentationPrevious: "Vorheriger Schritt",
-presentationNext: "Nächster Schritt",
-presentationShowAll: "Alles",
-presentationReset: "Reset",
-presentationExit: "Ende",
-presentationEmpty: "Keine Route",
-```
 
 - [ ] **Step 5: Add CSS shell**
 

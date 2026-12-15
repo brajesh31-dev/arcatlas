@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -48,21 +48,21 @@
   <div class="bar">
     <h1 class="title">ArcAtlas Reader <span class="badge" id="versionBadge"></span></h1>
     <div class="spacer"></div>
-    <span class="lang" id="langLabel">DE</span>
-    <button class="btn" id="langToggle" title="Sprache / Language">🌐</button>
-    <button class="btn" id="chooseBtn" type="button">MD laden</button>
+    <span class="lang" id="langLabel">EN</span>
+    <button class="btn" id="langToggle" hidden disabled style="display:none" title="Language">🌐</button>
+    <button class="btn" id="chooseBtn" type="button">Load MD</button>
     <input id="mdFile" type="file" accept=".md,text/markdown"/>
-    <span class="file-name" id="fileName">Keine Datei gewählt</span>
+    <span class="file-name" id="fileName">No file selected</span>
     <div class="dropdown" id="exportDD">
       <button class="btn" id="exportBtn">Export</button>
       <div class="dropdown-menu">
-        <button id="exportHtml">Als HTML speichern</button>
-        <button id="exportPdf">Als PDF drucken…</button>
+        <button id="exportHtml">Save as HTML</button>
+        <button id="exportPdf">Print to PDF…</button>
       </div>
     </div>
   </div>
 </header>
-<p class="hint" id="hint">Lade eine Markdown-Datei (Export MD aus ArcAtlas). Nicht-Routenpunkte werden dem nächstliegenden Routenpunkt zugeordnet.</p>
+<p class="hint" id="hint">Load a Markdown file exported by ArcAtlas. Non-route points are grouped with the nearest route point.</p>
 <main><div class="cards" id="cards"></div></main>
 <footer>ArcAtlas Reader <span id="versionFooter"></span></footer>
 
@@ -75,12 +75,10 @@
   document.title = `ArcAtlas Reader ${VERSION}`;
 
   const T = {
-    de: { load: "MD laden", none:"Keine Datei gewählt", hint:"Lade eine Markdown-Datei (Export MD aus ArcAtlas). Nicht-Routenpunkte werden dem nächstliegenden Routenpunkt zugeordnet.",
-          step:"Schritt", chapter:"Kapitel", duration:"Dauer", export:"Export", html:"Als HTML speichern", pdf:"Als PDF drucken…", filename:"PlotReader_Export" },
     en: { load: "Load MD", none:"No file selected", hint:"Load a Markdown file (Export MD from ArcAtlas). Non-route points are assigned to the nearest route point.",
           step:"Step", chapter:"Chapter", duration:"Duration", export:"Export", html:"Save as HTML", pdf:"Print to PDF…", filename:"PlotReader_Export" }
   };
-  let L = "de";
+  let L = "en";
   const $ = sel => document.querySelector(sel);
   function t(k){ return (T[L] && T[L][k]) || T.en[k] || k; }
   function applyUI(){ $("#chooseBtn").textContent = t("load"); $("#fileName").textContent = t("none"); $("#hint").textContent = t("hint");
@@ -88,7 +86,7 @@
 
   function parseMDTable(text){
     const lines = text.split(/\r?\n/).filter(l=>l.trim().length);
-    const rows = []; let start = lines.findIndex(l=>/\|\s*Typ\s*\|/i.test(l)); if(start < 0) start = 0;
+    const rows = []; let start = lines.findIndex(l=>/\|\s*Type?\s*\|/i.test(l)); if(start < 0) start = 0;
     for(let i=start+1;i<lines.length;i++){ const line = lines[i].trim(); if(!line.startsWith('|')) continue; if(/^-+\|/.test(line) || line.startsWith('|---')) continue;
       const cols = line.split('|').map(c=>c.trim()); if(cols.length < 8) continue;
       rows.push({ typ: cols[1], label: cols[2]||"", note: cols[3]||"", x: parseFloat(cols[4]||"0"), y: parseFloat(cols[5]||"0"),

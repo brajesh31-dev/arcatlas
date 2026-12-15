@@ -14,16 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Minimap route visibility toggle for hiding dense route overlays locally in the overview.
 - Presentation view modes A/B/C/D for full labels, focus card, progress rail, and compact map-first presenting, with compact active-mode labels.
 - Presentation fog settings now include the same theme switcher as the main options menu.
-- Presentation visibility settings now use Presentation/Sichtfeld labels, include Clear/Soft/Guide edge styles, and start with compact guide-path defaults.
+- Presentation visibility settings now use Presentation/visibility labels, include Clear/Soft/Guide edge styles, and start with compact guide-path defaults.
 - Local Fog-edge smoothing demo comparing hard, blurred, and two-pass reveal masks.
 - Options-menu slider visibility checkbox and language dropdown groundwork for future locales.
 - Browser smoke coverage for project-menu HTML export and left/right theme switching.
-- Local Farbwähler-Aktionsdemo with three confirmation layout variants.
+- Local color picker demo with three confirmation layout variants.
 
 ### Changed
 - First-start empty note now distinguishes new maps from continuing saved projects.
 - The display slider collapse control now sits on the Views row, keeping it closer to the sliders while avoiding a new toolbar row.
-- German project action label changed from "Laden" to "Karte laden".
+- Project action label changed from "Load" to "Load map".
 - Undo/redo buttons keep compact arrow icons while retaining localized aria labels and tooltips.
 - Project menu entries now carry lightweight action icons, with the destructive clear action separated and red-tinted.
 - Toolbar keeps the main action row together on desktop-sized viewports and only wraps once space is genuinely tight.
@@ -40,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Project and Options popovers are more opaque for better readability over the toolbar.
 - Open Project/Options menus now close when clicking outside them.
 - Static help-copy checks now tolerate CRLF-generated Windows builds.
-- Presentation PNG export now applies the active Sichtfeld overlay and only exports revealed route segments and visible points.
+- Presentation PNG export now applies the active visibility overlay and only exports revealed route segments and visible points.
 - The Project menu's map-load action now has the same lightweight icon treatment as the other project actions.
 
 ## [1.2.0] - 2026-05-20
@@ -148,7 +148,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [1.0.5] - 2025-08-05
 ### Added
-- i18n/localisation for DE/EN.
+- i18n/localisation for English.
 - Focus mode.
 
 ### Fixed

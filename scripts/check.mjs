@@ -48,10 +48,10 @@ assert(html.includes("pmPresentationViewV1"), "Presentation view choice should p
 assert(html.includes("ArrowRight") && html.includes("PageDown") && html.includes("ArrowLeft") && html.includes("PageUp"), "Presentation keyboard navigation should be wired.");
 assert(html.includes("Home") && html.includes("End") && html.includes("Escape"), "Presentation reset, show-all, and exit shortcuts should be wired.");
 requireHtml("helpTitle", "Help modal title");
-assert(/help:\s*"Hilfe"/.test(html), "German help toolbar label should be Hilfe.");
+
 assert(!html.includes('id="focusMode"'), "Focus mode should not be exposed as a primary toolbar control.");
 assert(!html.includes('action:"focus"') && !html.includes("action:focus"), "Focus mode should not be exposed as a command palette action.");
-requireHtml("Schlie", "Localized tutorial close label");
+requireHtml('close: "Close"', "Localized tutorial close label");
 requireHtml("saveProject", "Project save control");
 requireHtml("loadProject", "Project load control");
 requireHtml("projectInput", "Project input control");
@@ -183,7 +183,7 @@ requireHtml("type-menu-head", "Story picker point-type menu header");
 requireHtml("type-menu-route", "Story picker active route pill");
 requireHtml("type-menu-option-label", "Story picker readable option labels");
 requireHtml("present:", "Presentation i18n key");
-requireHtml("Präsentieren", "German presentation label");
+
 assert(!/Export MD|Import MD|Markdown/.test(helpBlock), "Tutorial copy must not advertise Markdown project import/export.");
 assert(!/\.empty-hint\s*\{[\s\S]*?place-items:\s*center\s+end\s*;/i.test(html), "Empty hint must not be pinned to the right edge.");
 assert(/\.empty-hint\s*\{[\s\S]*?place-items:\s*center\s*;/i.test(html), "Empty hint should be centered in the viewport.");
@@ -236,6 +236,8 @@ assert(Array.isArray(PM.VIEW_PRESETS) && PM.VIEW_PRESETS.length >= 4, "Built-in 
 assert(typeof PM.getViewPresetPatch === "function", "View preset patches should be exposed for tests and UI.");
 assert(typeof PM.viewPresetMatchesState === "function", "View preset active-state matcher should be registered.");
 
+assertEqual(PM.I18n.t("de", "help"), "Help", "Legacy locales should show English help.");
+assertEqual(PM.I18n.t("de", "present"), "Present", "Legacy locales should show English presentation labels.");
 const paletteProject = PM.createEmptyProject({ locale: "de" });
 paletteProject.routes.push(PM.normalizeRoute({
   id: "route-two",
@@ -266,12 +268,12 @@ assertEqual(
   "Command palette should search route names."
 );
 assertEqual(
-  PM.filterCommandPaletteEntries(paletteEntries, "notizen")[0].id,
+  PM.filterCommandPaletteEntries(paletteEntries, "notes")[0].id,
   "action:view-notes",
   "Command palette should search localized view presets."
 );
 assertEqual(
-  PM.filterCommandPaletteEntries(paletteEntries, "ausschnitt")[0].id,
+  PM.filterCommandPaletteEntries(paletteEntries, "current map view")[0].id,
   "action:finder-view",
   "Command palette should search the localized current-view Finder action."
 );
@@ -296,7 +298,7 @@ assertEqual(PM.finderIssueForPoint({ type: "place", label: "", note: "" }), "mis
 assertEqual(PM.finderIssueForPoint({ type: "route", helper: true, label: "" }), "unnamedHelper", "Finder hints should flag unnamed helper route points.");
 assertEqual(PM.finderIssueForPoint({ type: "event", label: "Long", note: "x".repeat(181) }), "longNote", "Finder hints should flag long notes.");
 assertEqual(PM.finderIssueLabel("missingLabel", "en"), "Missing label", "Finder hint labels should be localized in English.");
-assertEqual(PM.finderIssueLabel("missingLabel", "de"), "Fehlendes Label", "Finder hint labels should be localized in German.");
+assertEqual(PM.finderIssueLabel("missingLabel", "de"), "Missing label", "Finder hint labels should be localized in English for legacy locales.");
 const finderCountProject = PM.normalizeProject({
   ...PM.createEmptyProject(),
   routes: [
@@ -327,7 +329,7 @@ const viewFinderCounts = PM.finderFilterCounts(
 );
 assertEqual(viewFinderCounts.view, 3, "Finder view filter should count entries inside the current map viewport.");
 assertEqual(PM.finderLimitText(72, 48, "en"), "24 more hidden - narrow search.", "Finder should explain hidden overflow results in English.");
-assertEqual(PM.finderLimitText(72, 48, "de"), "Weitere 24 ausgeblendet - Suche eingrenzen.", "Finder should explain hidden overflow results in German.");
+assertEqual(PM.finderLimitText(72, 48, "de"), "24 more hidden - narrow search.", "Finder should explain hidden overflow results in English for legacy locales.");
 assertEqual(PM.finderLimitText(12, 12, "en"), "Max. 48 results shown; everything remains searchable.", "Finder should keep the normal cap note when nothing is hidden.");
 const viewProject = PM.createEmptyProject({ locale: "de" });
 viewProject.settings = PM.normalizeSettings({ ...viewProject.settings, ...routeView });
